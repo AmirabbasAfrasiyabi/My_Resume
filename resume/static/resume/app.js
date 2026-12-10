@@ -12,35 +12,19 @@
   const selector = document.querySelector(".resume-selector");
   const switchButton = document.querySelector("#resume-switch");
   const options = document.querySelector("#resume-options");
-  const selectedLabel = document.querySelector("#selected-track-label");
-  const trackButtons = [...document.querySelectorAll("[data-select-track]")];
-  const setTrack = track => {
-    document.body.dataset.track = track;
-    document.querySelectorAll("[data-track-panel]").forEach(panel => { panel.hidden = panel.dataset.trackPanel !== track; });
-    const englishTrack = track === "backend" ? "Backend Developer" : "Mechanical Engineer";
-    const persianTrack = track === "backend" ? "توسعه‌دهندهٔ بک‌اند" : "مهندس مکانیک";
-    selectedLabel.textContent = fa ? persianTrack : englishTrack;
-    switchButton.setAttribute("aria-label", fa ? `رزومهٔ انتخاب‌شده: ${persianTrack}` : `Selected resume: ${englishTrack}`);
-    trackButtons.forEach(button => {
-      const active = button.dataset.selectTrack === track;
-      button.setAttribute("aria-pressed", String(active));
-      button.querySelector("i").textContent = active ? "✓" : "";
+  if (switchButton && options) {
+    switchButton.addEventListener("click", () => {
+      const willOpen = options.hidden;
+      options.hidden = !willOpen;
+      switchButton.setAttribute("aria-expanded", String(willOpen));
     });
-    const title = track === "backend" ? (fa ? "توسعه‌دهندهٔ بک‌اند" : "Backend Developer") : (fa ? "مهندس مکانیک" : "Mechanical Engineer");
-    document.title = fa ? `امیرعباس افراسیابی | ${title}` : `Amirabbas Afrasiabi | ${title}`;
-    const description = document.querySelector('meta[name="description"]');
-    if (description) description.content = fa ? `رزومهٔ ${title} امیرعباس افراسیابی` : `${title} resume of Amirabbas Afrasiabi`;
-    options.hidden = true;
-    switchButton.setAttribute("aria-expanded", "false");
-  };
-  switchButton.addEventListener("click", () => {
-    const willOpen = options.hidden;
-    options.hidden = !willOpen;
-    switchButton.setAttribute("aria-expanded", String(willOpen));
-  });
-  trackButtons.forEach(button => button.addEventListener("click", () => setTrack(button.dataset.selectTrack)));
+    options.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+      options.hidden = true;
+      switchButton.setAttribute("aria-expanded", "false");
+    }));
+  }
   document.addEventListener("pointerdown", event => {
-    if (selector && !selector.contains(event.target) && !options.hidden) {
+    if (selector && !selector.contains(event.target) && options && !options.hidden) {
       options.hidden = true;
       switchButton.setAttribute("aria-expanded", "false");
     }
@@ -52,69 +36,73 @@
       switchButton.focus();
     }
   });
-  setTrack(document.body.dataset.track || "backend");
 
   const sections = [...document.querySelectorAll("main section[id]")];
   const navLinks = [...document.querySelectorAll('.main-nav a[href^="#"]')];
+  const sceneLinks = [...document.querySelectorAll(".scene-rail a")];
   if ("IntersectionObserver" in window && navLinks.length) {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) navLinks.forEach(link => link.classList.toggle("active", link.hash === `#${entry.target.id}`));
+      if (entry.isIntersecting) {
+        navLinks.forEach(link => link.classList.toggle("active", link.hash === `#${entry.target.id}`));
+        sceneLinks.forEach(link => link.classList.toggle("is-active", link.hash === `#${entry.target.id}`));
+      }
     }), { rootMargin: "-25% 0px -65% 0px" });
     sections.forEach(section => observer.observe(section));
   }
 
-  const fullName = document.querySelector("#full-name");
-  if (fullName) {
-    const pieces = [
-      [document.querySelector("#first-name"), fa ? "امیرعباس" : "Amirabbas"],
-      [document.querySelector("#last-name"), fa ? "افراسیابی" : "Afrasiabi"],
-      [document.querySelector("#role-one"), fa ? "توسعه‌دهندهٔ بک‌اند" : "Backend Developer"],
-      [document.querySelector("#role-two"), fa ? "مهندس مکانیک" : "Mechanical Engineer"]
-    ];
-    fullName.setAttribute("aria-label", fa ? "امیرعباس افراسیابی، توسعه‌دهندهٔ بک‌اند و مهندس مکانیک" : "Amirabbas Afrasiabi, Backend Developer and Mechanical Engineer");
-    document.querySelector(".role-line").setAttribute("aria-label", fa ? "توسعه‌دهندهٔ بک‌اند / مهندس مکانیک" : "Backend Developer / Mechanical Engineer");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduced && "IntersectionObserver" in window) {
+    const sceneObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      entry.target.classList.toggle("scene-visible", entry.isIntersecting);
+    }), { threshold: 0.16, rootMargin: "-10% 0px -10% 0px" });
+    sections.forEach(section => {
+      section.classList.add("scene-section");
+      sceneObserver.observe(section);
+    });
+  }
+
+  const nameParts = [
+    document.querySelector("#hero-first-name"),
+    document.querySelector("#hero-last-name")
+  ];
+  const title = document.querySelector("#hero-title");
+  const description = document.querySelector("#hero-description");
+  const heroCursor = document.querySelector("#hero-cursor");
+  if (nameParts.every(Boolean) && title && description) {
+    const fullNames = nameParts.map(node => node.textContent.trim());
     if (reduced) {
-      pieces.forEach(([node, text]) => { node.textContent = text; node.setAttribute("aria-label", text); });
-      document.querySelector(".intro").classList.add("intro-ready");
-      document.querySelectorAll(".cursor").forEach(cursor => cursor.classList.add("cursor-ready"));
+      if (heroCursor) heroCursor.remove();
+      title.classList.add("hero-copy-ready");
+      description.classList.add("hero-copy-ready");
     } else {
-      pieces.forEach(([node]) => { node.textContent = ""; });
-      document.querySelector(".intro").classList.remove("intro-ready");
-      let pieceIndex = 0;
-      const typePiece = () => {
-        if (pieceIndex >= pieces.length) {
-          document.querySelector(".intro").classList.add("intro-ready");
-          document.querySelectorAll(".cursor").forEach(cursor => cursor.classList.add("cursor-ready"));
+      nameParts.forEach(node => { node.textContent = ""; });
+      title.classList.add("hero-copy-pending");
+      description.classList.add("hero-copy-pending");
+      let partIndex = 0;
+      const typeNextName = () => {
+        if (partIndex >= nameParts.length) {
+          title.classList.remove("hero-copy-pending");
+          title.classList.add("hero-copy-ready");
+          window.setTimeout(() => {
+            description.classList.remove("hero-copy-pending");
+            description.classList.add("hero-copy-ready");
+            if (heroCursor) heroCursor.hidden = true;
+          }, 650);
           return;
         }
-        const [node, text] = pieces[pieceIndex++];
-        if (node.id === "role-one") {
-          document.querySelector(".name-reserve .cursor").style.opacity = "0";
-          document.querySelector(".role-cursor").style.opacity = "1";
-        }
-        node.setAttribute("aria-label", text);
-        let index = 0;
-        const next = () => {
-          node.textContent = text.slice(0, ++index);
-          if (index < text.length) window.setTimeout(next, 58);
-          else window.setTimeout(typePiece, 250);
+        const node = nameParts[partIndex];
+        const text = fullNames[partIndex++];
+        if (heroCursor) node.after(heroCursor);
+        let charIndex = 0;
+        const typeCharacter = () => {
+          node.textContent = text.slice(0, ++charIndex);
+          if (charIndex < text.length) window.setTimeout(typeCharacter, 105);
+          else window.setTimeout(typeNextName, 420);
         };
-        window.setTimeout(next, 58);
+        typeCharacter();
       };
-      typePiece();
+      typeNextName();
     }
   }
 
-  const art = document.querySelector("#hero-art");
-  if (art && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !matchMedia("(max-width: 700px)").matches) {
-    art.addEventListener("pointermove", event => {
-      const rect = art.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - .5;
-      const y = (event.clientY - rect.top) / rect.height - .5;
-      art.style.setProperty("--px", `${x * 3}px`);
-      art.style.setProperty("--py", `${y * 3}px`);
-    });
-    art.addEventListener("pointerleave", () => { art.style.setProperty("--px", "0px"); art.style.setProperty("--py", "0px"); });
-  }
 })();
