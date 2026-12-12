@@ -1,0 +1,6 @@
+<article class="section-panel">
+<div class="section-panel-orbit" aria-hidden="true"></div>
+<div class="section-panel-copy">
+{% if content.entries %}{% for entry in content.entries %}<div class="section-entry">{% if entry.heading %}<h3>{{ entry.heading }}</h3>{% endif %}{% if entry.organization or entry.period %}<div class="section-entry-meta">{% if entry.organization %}<span>{{ entry.organization }}</span>{% endif %}{% if entry.period %}<span>{{ entry.period }}</span>{% endif %}</div>{% endif %}{% if entry.body %}<div class="section-richtext" lang="{{ lang }}" dir="{% if lang == 'fa' %}rtl{% else %}ltr{% endif %}">{{ entry.body|safe }}</div>{% endif %}</div>{% endfor %}{% else %}<p class="section-placeholder" data-en="In progress." data-fa="در دست اجراست.">In progress.</p>{% endif %}
+</div>
+</article>

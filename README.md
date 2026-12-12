@@ -24,9 +24,9 @@ py manage.py runserver
 
 Open `http://127.0.0.1:8000/` for English Software Engineer or `http://127.0.0.1:8000/fa/` for Persian Software Engineer.
 
-## Edit the About section in Django Admin
+## Edit resume sections in Django Admin
 
-Run database migrations and create your own admin account:
+Run migrations and create an admin account:
 
 ```powershell
 py manage.py migrate
@@ -34,4 +34,4 @@ py manage.py createsuperuser
 py manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/admin/`, sign in, and choose **About section items**. Each item belongs to either **Software Engineering** or **Mechanical Engineering** and appears in that card. Add one item per paragraph or content block, enter its English and Persian heading/body, set its order, and leave **Active** enabled. The site displays the matching language and falls back to the other language when one translation is left blank. Each card has its own localized “In progress” message until it has active content.
+Open `http://127.0.0.1:8000/admin/` and select **Resume section content**. Add one active row for each of the six sections and for each resume track (Software Engineering and Mechanical Engineering). Set the section title in English and Persian, then fill the Heading and body in both languages. The public page selects the matching track and language. A section without body text displays its localized “In progress” message. Hero text and the top navigation are not managed here.

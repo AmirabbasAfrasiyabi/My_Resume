@@ -1,9 +1,10 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 from resume.views import home, legacy_resume
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("summernote/", include("django_summernote.urls")),
     path("", home, {"lang": "en", "track": "software"}, name="resume-en-software"),
     path("mechanical/", home, {"lang": "en", "track": "mechanical"}, name="resume-en-mechanical"),
     path("fa/", home, {"lang": "fa", "track": "software"}, name="resume-fa-software"),
