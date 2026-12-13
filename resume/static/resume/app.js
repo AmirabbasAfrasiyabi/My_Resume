@@ -1,8 +1,17 @@
 (() => {
-  const fa = window.PORTFOLIO_LANG === "fa";
-  const languageKey = fa ? "fa" : "en";
+  let languageKey = window.PORTFOLIO_LANG === "fa" ? "fa" : "en";
   const translate = root => root.querySelectorAll("[data-en][data-fa]").forEach(node => { node.innerHTML = node.dataset[languageKey]; });
   translate(document);
+
+  const applyDocumentLanguage = (lang, dir) => {
+    languageKey = lang === "fa" ? "fa" : "en";
+    window.PORTFOLIO_LANG = languageKey;
+    document.documentElement.lang = languageKey;
+    document.documentElement.dir = dir || (languageKey === "fa" ? "rtl" : "ltr");
+    if (document.body) {
+      document.body.dir = document.documentElement.dir;
+    }
+  };
 
   const nav = document.querySelector(".main-nav");
   const menu = document.querySelector(".menu");
@@ -17,37 +26,36 @@
   let revealObserver = null;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const runBrandIntro = () => {
+  const runBrandIntro = () => new Promise(resolve => {
     const root = document.documentElement;
     const overlay = document.querySelector(".site-intro-logo");
     const overlayImage = overlay?.querySelector("img");
-    const headerImage = document.querySelector(".brand-logo");
-    if (reduced || !overlay || !overlayImage || !headerImage) {
+    if (reduced || !overlay || !overlayImage) {
       root.classList.remove("intro-pending");
       overlay?.remove();
+      resolve();
       return;
     }
     window.requestAnimationFrame(() => root.classList.add("intro-logo-visible"));
-    window.setTimeout(() => {
-      const target = headerImage.getBoundingClientRect();
-      const centerX = target.left + target.width / 2;
-      const centerY = target.top + target.height / 2;
-      const originX = window.innerWidth / 2;
-      const originY = window.innerHeight / 2;
-      const scale = target.width / overlayImage.getBoundingClientRect().width;
-      root.style.setProperty("--intro-logo-dx", `${centerX - originX}px`);
-      root.style.setProperty("--intro-logo-dy", `${centerY - originY}px`);
-      root.style.setProperty("--intro-logo-scale", String(scale));
-      root.classList.add("intro-logo-travel", "intro-content-visible");
-    }, 360);
-    window.setTimeout(() => {
-      root.classList.add("intro-finished");
-      root.classList.remove("intro-pending");
-      overlay.remove();
-    }, 1510);
-  };
+    const pageLoaded = document.readyState === "complete"
+      ? Promise.resolve()
+      : new Promise(done => window.addEventListener("load", done, { once: true }));
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    const logoReady = overlayImage.decode ? overlayImage.decode().catch(() => undefined) : Promise.resolve();
+    const minimumTime = new Promise(done => window.setTimeout(done, 1400));
+    const maximumTime = new Promise(done => window.setTimeout(done, 5000));
+    Promise.race([Promise.all([pageLoaded, fontsReady, logoReady, minimumTime]), maximumTime]).then(() => {
+      root.classList.add("intro-leaving");
+      resolve();
+      window.setTimeout(() => {
+        root.classList.add("intro-finished");
+        root.classList.remove("intro-pending", "intro-logo-visible", "intro-leaving");
+        overlay.remove();
+      }, 1100);
+    });
+  });
 
-  runBrandIntro();
+  const siteReady = runBrandIntro();
 
   const updateActiveSection = section => {
     if (!section || section.id === activeSectionId) return;
@@ -71,32 +79,90 @@
     updateActiveSection(active);
   };
 
+  /* ScrollReveal-style targets (themewagon/ethan pattern).
+     Prefer leaf blocks so parent+child don't double-animate. */
+  const revealSelector = [
+    ".section-head",
+    ".switcher-intro",
+    ".resume-card",
+    ".about-intro",
+    ".section-richtext",
+    ".about-panel:not(:has(.about-intro)):not(:has(.section-richtext))",
+    ".timeline-item",
+    ".skill-tile",
+    ".contact-card",
+    "article.section-placeholder"
+  ].join(",");
+
   const initializeSections = () => {
     if (sectionObserver) sectionObserver.disconnect();
-    if (revealObserver) revealObserver.disconnect();
     sections = [...document.querySelectorAll("main section[id]")];
     navLinks = [...document.querySelectorAll('.main-nav a[href^="#"]')];
     activeSectionId = "";
     if ("IntersectionObserver" in window) {
       sectionObserver = new IntersectionObserver(syncActiveSection, { rootMargin: "-28% 0px -42% 0px", threshold: [0, 0.05, 0.2, 0.5] });
       sections.forEach(section => sectionObserver.observe(section));
-      if (!reduced) {
-        revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-revealed", "scene-visible");
-          revealObserver.unobserve(entry.target);
-        }), { threshold: 0.12, rootMargin: "-5% 0px -5% 0px" });
-        sections.forEach(section => {
-          section.classList.remove("scene-section");
-          section.classList.add("scroll-reveal");
-          revealObserver.observe(section);
-        });
-      }
     }
     syncActiveSection();
   };
 
+  const prepareReveal = () => {
+    if (reduced || !("IntersectionObserver" in window)) return;
+    document.querySelectorAll(revealSelector).forEach(node => {
+      node.classList.add("reveal");
+      node.classList.remove("is-revealed", "reveal-left");
+      node.style.removeProperty("--reveal-delay");
+    });
+  };
+
+  const playReveal = () => {
+    if (revealObserver) revealObserver.disconnect();
+    if (reduced || !("IntersectionObserver" in window)) return;
+
+    let pending = [];
+    let flushScheduled = false;
+    const STAGGER_MS = 80;
+
+    const flushStagger = () => {
+      flushScheduled = false;
+      const batch = pending
+        .splice(0)
+        .filter(el => el.isConnected && !el.classList.contains("is-revealed"))
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+      batch.forEach((el, i) => {
+        el.style.setProperty("--reveal-delay", `${i * STAGGER_MS}ms`);
+        void el.offsetWidth;
+        el.classList.add("is-revealed");
+        if (revealObserver) revealObserver.unobserve(el);
+      });
+    };
+
+    revealObserver = new IntersectionObserver(entries => {
+      let added = false;
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        if (!entry.isIntersecting) continue;
+        const target = entry.target;
+        if (target.classList.contains("is-revealed") || pending.includes(target)) continue;
+        pending.push(target);
+        added = true;
+      }
+      if (added && !flushScheduled) {
+        flushScheduled = true;
+        window.requestAnimationFrame(flushStagger);
+      }
+    }, {
+      threshold: 0.22,
+      rootMargin: "0px 0px -10% 0px"
+    });
+
+    document.querySelectorAll(".reveal:not(.is-revealed)").forEach(node => {
+      revealObserver.observe(node);
+    });
+  };
+
   initializeSections();
+  prepareReveal();
   window.history.replaceState({ resume: true }, "", window.location.href);
   window.addEventListener("scroll", () => {
     if (scrollFrame) return;
@@ -119,17 +185,34 @@
       const next = nextDocument.getElementById(id);
       if (current && next) current.replaceWith(next);
     });
-    document.body.dataset.track = nextDocument.body.dataset.track;
+    document.body.dataset.track = nextDocument.body.dataset.track || currentTrack;
     document.title = nextDocument.title;
     const currentDescription = document.querySelector('meta[name="description"]');
     const nextDescription = nextDocument.querySelector('meta[name="description"]');
     if (currentDescription && nextDescription) currentDescription.content = nextDescription.content;
+
+    const nextHtml = nextDocument.documentElement;
+    applyDocumentLanguage(
+      nextHtml.getAttribute("lang") || "en",
+      nextHtml.getAttribute("dir") || "ltr"
+    );
+
     const currentLanguageLink = document.querySelector(".topbar .lang");
     const nextLanguageLink = nextDocument.querySelector(".topbar .lang");
-    if (currentLanguageLink && nextLanguageLink) currentLanguageLink.href = nextLanguageLink.href;
+    if (currentLanguageLink && nextLanguageLink) {
+      currentLanguageLink.href = nextLanguageLink.getAttribute("href") || currentLanguageLink.href;
+      currentLanguageLink.innerHTML = nextLanguageLink.innerHTML;
+    }
+
+    const currentFooter = document.querySelector("footer");
+    const nextFooter = nextDocument.querySelector("footer");
+    if (currentFooter && nextFooter) currentFooter.replaceWith(nextFooter);
+
     if (addHistory) window.history.pushState({ resume: true }, "", url);
     translate(document);
     initializeSections();
+    prepareReveal();
+    playReveal();
     runHeroTyping();
     const switcher = document.querySelector(".resume-switcher-section");
     if (switcher) switcher.removeAttribute("aria-busy");
@@ -137,14 +220,28 @@
   };
 
   document.addEventListener("click", async event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
     const card = event.target.closest("[data-track-switch]");
-    if (!card || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    if (card.getAttribute("aria-current") === "page") return;
-    try {
-      await replaceResumeContent(card.href, true);
-    } catch (error) {
-      window.location.assign(card.href);
+    if (card) {
+      event.preventDefault();
+      if (card.getAttribute("aria-current") === "page") return;
+      try {
+        await replaceResumeContent(card.href, true);
+      } catch (error) {
+        window.location.assign(card.href);
+      }
+      return;
+    }
+
+    const langLink = event.target.closest("a.lang");
+    if (langLink && langLink.href) {
+      event.preventDefault();
+      try {
+        await replaceResumeContent(langLink.href, true);
+      } catch (error) {
+        window.location.assign(langLink.href);
+      }
     }
   });
 
@@ -218,5 +315,49 @@
     typeNextName();
   }
 
-  runHeroTyping();
+  /* Scroll-linked engineering align band (two rows, opposite directions) */
+  let alignBandFrame = 0;
+  const updateAlignBand = () => {
+    alignBandFrame = 0;
+    const band = document.querySelector(".align-band");
+    if (!band || reduced) return;
+    const trackA = band.querySelector(".align-band-track-a");
+    const trackB = band.querySelector(".align-band-track-b");
+    if (!trackA || !trackB) return;
+
+    const cell = trackA.querySelector(".align-cell");
+    const cellW = cell ? cell.getBoundingClientRect().width : 160;
+    const styles = window.getComputedStyle(trackA);
+    const gap = parseFloat(styles.columnGap || styles.gap) || 0;
+    const unit = (cellW || 160) + gap;
+    /* half of cells form one seamless loop period (24 cells → period of 12) */
+    const period = unit * 12;
+
+    const rect = band.getBoundingClientRect();
+    const viewH = window.innerHeight || 1;
+    const raw = (viewH - rect.top) / (viewH + rect.height);
+    const progress = Math.min(1.35, Math.max(0, raw));
+    const travel = (progress * period * 0.55) % period;
+    /* top row → left, bottom row → right; staggered so lines re-align */
+    const shiftA = travel;
+    const shiftB = (period * 0.5 - travel + period) % period;
+
+    trackA.style.transform = `translate3d(${-shiftA}px,0,0)`;
+    trackB.style.transform = `translate3d(${-shiftB}px,0,0)`;
+  };
+
+  const onAlignScroll = () => {
+    if (alignBandFrame) return;
+    alignBandFrame = window.requestAnimationFrame(updateAlignBand);
+  };
+
+  window.addEventListener("scroll", onAlignScroll, { passive: true });
+  window.addEventListener("resize", onAlignScroll, { passive: true });
+  updateAlignBand();
+
+  siteReady.then(() => window.setTimeout(() => {
+    playReveal();
+    runHeroTyping();
+    updateAlignBand();
+  }, 350));
 })();
