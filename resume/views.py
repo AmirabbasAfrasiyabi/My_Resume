@@ -1,36 +1,88 @@
 from django.shortcuts import redirect, render
-from .models import AboutContent
+import jdatetime
+from .models import AboutProfile, ContactProfile, EducationRecord, ResumeTrack, SectionTitles, SkillCategory, WorkExperience
+
 
 
 def localized_value(item, field, lang):
-    return (getattr(item, f"{field}_{lang}", "") if item else ""), lang
+    return getattr(item, f"{field}_{lang}", "") if item else ""
+
+
+def localize_digits(value, lang):
+    if lang != "fa":
+        return value
+    return value.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+
+
+def display_date(value, lang):
+    if not value:
+        return ""
+    if lang == "fa":
+        return localize_digits(jdatetime.date.fromgregorian(date=value).strftime("%Y/%m"), lang)
+    return value.strftime("%b %Y")
+
+
+def date_range(item, lang, current_label):
+    start = display_date(item.start_date, lang)
+    end = display_date(item.end_date, lang)
+    if item.is_current:
+        end = current_label
+    elif not end:
+        legacy_period = localized_value(item, "period_label", lang)
+        if legacy_period:
+            return legacy_period
+    if start and end:
+        return f"{start} — {end}"
+    return start or end or localized_value(item, "period_label", lang)
 
 
 def home(request, lang="en", track="software"):
     if lang not in {"en", "fa"}:
         lang = "en"
-    if track not in {"software", "mechanical"}:
-        track = "software"
-    content_items = AboutContent.objects.filter(is_active=True, track=track).order_by("sort_order", "id")
-    sections = {}
-    for key, _ in AboutContent.SECTION_CHOICES:
-        items = list(content_items.filter(section=key))
-        first = items[0] if items else None
-        title, _ = localized_value(first, "section_title", lang)
-        entries = []
-        for item in items:
-            heading, _ = localized_value(item, "heading", lang)
-            organization, _ = localized_value(item, "organization", lang)
-            period, _ = localized_value(item, "period", lang)
-            body, _ = localized_value(item, "body", lang)
-            if heading or organization or period or body:
-                entries.append({"heading": heading, "organization": organization, "period": period, "body": body})
-        sections[key] = {
-            "title": title or ("In progress." if lang == "en" else "در دست اجراست."),
-            "title_lang": lang,
-            "entries": entries,
-        }
-    return render(request, "resume/index.html", {"lang": lang, "track": track, "sections": sections})
+    if track not in {choice.value for choice in ResumeTrack}:
+        track = ResumeTrack.SOFTWARE
+    about = AboutProfile.objects.filter(is_active=True, resume_type=track).first()
+    section_titles = SectionTitles.objects.filter(resume_type=track).first()
+    contacts = ContactProfile.objects.filter(is_active=True, resume_type=track).first()
+    labels = {}
+    for key in ("about", "experiences", "education", "skills", "contact"):
+        value = localized_value(section_titles, key, lang)
+        labels[key] = value or ("In progress." if lang == "en" else "در دست اجراست.")
+    current_work = "Currently Working Here" if lang == "en" else "همچنان مشغول فعالیت در این شرکت هستم"
+    current_study = "Currently Studying" if lang == "en" else "همچنان مشغول تحصیل هستم"
+    experiences = [
+        {"item": item, "title": localized_value(item, "title", lang), "company": localized_value(item, "company_name", lang), "description": localized_value(item, "description", lang), "period": date_range(item, lang, current_work)}
+        for item in WorkExperience.objects.filter(is_active=True, resume_type=track)
+    ]
+    education = [
+        {"item": item, "title": localized_value(item, "title", lang), "institution": localized_value(item, "institution", lang), "description": localized_value(item, "description", lang), "period": date_range(item, lang, current_study)}
+        for item in EducationRecord.objects.filter(is_active=True, resume_type=track)
+    ]
+    categories = SkillCategory.objects.filter(is_active=True, resume_type=track).prefetch_related("skills")
+    skill_groups = []
+    for category in categories:
+        skill_groups.append({"name": localized_value(category, "name", lang), "icon": category.icon, "skills": [{"name": localized_value(skill, "name", lang), "icon": skill.icon} for skill in category.skills.filter(is_active=True)]})
+    contact_cards = []
+    candidates = [
+        ("github", "GitHub", contacts.github_url if contacts else "", contacts.github_url if contacts else ""),
+        ("linkedin", "LinkedIn", contacts.linkedin_url if contacts else "", contacts.linkedin_url if contacts else ""),
+        ("email", "Email", about.email if about else "", f"mailto:{about.email}" if about and about.email else ""),
+        ("phone", "Phone", about.phone if about else "", f"tel:{about.phone}" if about and about.phone else ""),
+    ]
+    contact_cards = [{"kind": kind, "label": label if lang == "en" else {"github": "گیت‌هاب", "linkedin": "لینکدین", "email": "ایمیل", "phone": "تلفن"}[kind], "value": value, "href": href} for kind, label, value, href in candidates if value]
+    context = {
+        "lang": lang,
+        "track": track,
+        "labels": labels,
+        "about": about,
+        "contacts": contacts,
+        "experiences": experiences,
+        "education": education,
+        "skill_groups": skill_groups,
+        "contact_cards": contact_cards,
+    }
+    return render(request, "resume/index.html", context)
+
 
 def legacy_resume(request, lang="en", track="software"):
     if lang == "fa":
@@ -38,3 +90,4 @@ def legacy_resume(request, lang="en", track="software"):
     else:
         destination = "resume-en-mechanical" if track == "mechanical" else "resume-en-software"
     return redirect(destination, permanent=True)
+
