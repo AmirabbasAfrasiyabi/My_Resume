@@ -326,24 +326,24 @@
     if (!trackA || !trackB) return;
 
     const cell = trackA.querySelector(".align-cell");
-    const cellW = cell ? cell.getBoundingClientRect().width : 160;
-    const styles = window.getComputedStyle(trackA);
-    const gap = parseFloat(styles.columnGap || styles.gap) || 0;
-    const unit = (cellW || 160) + gap;
-    /* half of cells form one seamless loop period (24 cells → period of 12) */
-    const period = unit * 12;
-
+    const cellW = cell ? cell.offsetWidth : 0;
+    if (cellW < 8) {
+      trackA.style.transform = "translate3d(0,0,0)";
+      trackB.style.transform = "translate3d(0,0,0)";
+      return;
+    }
+    const gap = 8;
+    const unit = cellW + gap;
     const rect = band.getBoundingClientRect();
     const viewH = window.innerHeight || 1;
-    const raw = (viewH - rect.top) / (viewH + rect.height);
-    const progress = Math.min(1.35, Math.max(0, raw));
-    const travel = (progress * period * 0.55) % period;
-    /* top row → left, bottom row → right; staggered so lines re-align */
-    const shiftA = travel;
-    const shiftB = (period * 0.5 - travel + period) % period;
+    const raw = (viewH - rect.top) / (viewH + Math.max(rect.height, 1));
+    const progress = Math.min(1, Math.max(0, raw));
+    const travel = progress * unit * 2.5;
+    /* initial shift left: viewport shows mid-strip so both edges stay filled */
+    const baseShift = unit * 3;
 
-    trackA.style.transform = `translate3d(${-shiftA}px,0,0)`;
-    trackB.style.transform = `translate3d(${-shiftB}px,0,0)`;
+    trackA.style.transform = "translate3d(" + (-(baseShift + travel)) + "px,0,0)";
+    trackB.style.transform = "translate3d(" + (-(baseShift - travel)) + "px,0,0)";
   };
 
   const onAlignScroll = () => {

@@ -604,156 +604,88 @@ footer.site-footer .wrap {
   padding-bottom: clamp(2rem, 5vh, 3.25rem) !important;
 }
 
-/* ── Scroll-linked align band — always filled, inside content rails ── */
+
+/* Align band — explicit sizes, always visible */
 .align-band {
-  --align-gap: 0.65rem;
-  --align-cell-w: clamp(11rem, 17vw, 15rem);
   position: relative;
-  width: min(var(--content-width), calc(100% - (var(--rail-gutter) * 2)));
-  max-width: var(--content-width);
-  margin-inline: auto;
-  margin-block: 0;
-  padding: 0.75rem 0;
+  width: min(var(--content-width, 1200px), calc(100% - 2 * var(--rail-gutter, 1.25rem)));
+  max-width: var(--content-width, 1200px);
+  margin-left: auto;
+  margin-right: auto;
   box-sizing: border-box;
   overflow: hidden;
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 40%, transparent 60%, rgba(255, 255, 255, 0.02));
-  height: clamp(10rem, 17vw, 13.5rem);
-  display: flex;
-  flex-direction: column;
-  gap: var(--align-gap);
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  height: 11rem;
+  padding: 0.75rem 0;
+  display: block;
   pointer-events: none;
-  user-select: none;
-  isolation: isolate;
-}
-
-/* soft vignette so edges never feel empty/harsh */
-.align-band::before,
-.align-band::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2.5rem;
-  z-index: 2;
-  pointer-events: none;
-}
-.align-band::before {
-  left: 0;
-  background: linear-gradient(90deg, var(--bg, #101114), transparent);
-}
-.align-band::after {
-  right: 0;
-  background: linear-gradient(270deg, var(--bg, #101114), transparent);
+  direction: ltr; /* keep cell flow stable in FA/EN */
 }
 
 .align-band-track {
-  flex: 1 1 50%;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  gap: var(--align-gap);
-  width: max-content;
-  min-width: 300%;
-  box-sizing: border-box;
+  position: relative;
+  height: 4.6rem;
+  margin-bottom: 0.55rem;
+  white-space: nowrap;
+  font-size: 0;
+  direction: ltr;
   will-change: transform;
   transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
 }
 
-/* Unique panel cells */
+.align-band-track-b {
+  margin-bottom: 0;
+}
+
 .align-cell {
-  flex: 0 0 auto;
-  position: relative;
-  width: var(--align-cell-w);
-  height: 100%;
+  display: inline-block;
+  vertical-align: top;
+  width: 11.5rem;
+  height: 4.6rem;
+  margin-right: 0.55rem;
   box-sizing: border-box;
-  margin: 0;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 0.7rem;
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 45%, transparent 100%),
-    rgba(20, 21, 24, 0.55);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.03);
+  position: relative;
 }
 
-/* fine engineering corner marks */
-.align-cell::before,
-.align-cell::after {
-  content: "" !important;
-  display: block !important;
-  position: absolute;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-color: rgba(200, 241, 105, 0.28);
-  border-style: solid;
-  opacity: 0.85;
-  pointer-events: none;
-}
-.align-band-track-a .align-cell::before {
-  top: 0.45rem;
-  left: 0.45rem;
-  border-width: 1px 0 0 1px;
-}
-.align-band-track-a .align-cell::after {
-  top: 0.45rem;
-  right: 0.45rem;
-  border-width: 1px 1px 0 0;
-  border-color: rgba(142, 167, 255, 0.3);
-}
-.align-band-track-b .align-cell::before {
-  bottom: 0.45rem;
-  left: 0.45rem;
-  border-width: 0 0 1px 1px;
-  border-color: rgba(142, 167, 255, 0.3);
-}
-.align-band-track-b .align-cell::after {
-  bottom: 0.45rem;
-  right: 0.45rem;
-  border-width: 0 1px 1px 0;
-  border-color: rgba(200, 241, 105, 0.28);
-}
-
-/* alternate subtle accent every other cell */
 .align-band-track-a .align-cell:nth-child(odd) {
-  border-color: rgba(200, 241, 105, 0.18);
+  border-color: rgba(200, 241, 105, 0.32);
 }
 .align-band-track-b .align-cell:nth-child(even) {
-  border-color: rgba(142, 167, 255, 0.2);
+  border-color: rgba(142, 167, 255, 0.32);
 }
 
-@media (max-width: 900px) {
-  .align-band {
-    --align-cell-w: clamp(8.5rem, 26vw, 12rem);
-    width: calc(100% - (var(--rail-gutter) * 2));
-    height: clamp(8rem, 22vw, 11rem);
-  }
+.align-cell::before,
+.align-cell::after {
+  content: "";
+  position: absolute;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.align-band-track-a .align-cell::before {
+  top: 0.35rem; left: 0.35rem; border-width: 1px 0 0 1px;
+}
+.align-band-track-a .align-cell::after {
+  top: 0.35rem; right: 0.35rem; border-width: 1px 1px 0 0;
+}
+.align-band-track-b .align-cell::before {
+  bottom: 0.35rem; left: 0.35rem; border-width: 0 0 1px 1px;
+}
+.align-band-track-b .align-cell::after {
+  bottom: 0.35rem; right: 0.35rem; border-width: 0 1px 1px 0;
 }
 
-@media (max-width: 600px) {
-  .align-band {
-    --align-gap: 0.45rem;
-    --align-cell-w: 7.75rem;
-    height: 7rem;
-    padding-block: 0.55rem;
-  }
-  .align-cell {
-    border-radius: 0.55rem;
-  }
-  .align-band::before,
-  .align-band::after {
-    width: 1.25rem;
-  }
+@media (max-width: 700px) {
+  .align-band { height: 8.5rem; }
+  .align-band-track { height: 3.4rem; }
+  .align-cell { width: 8rem; height: 3.4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .align-band-track {
-    transform: none !important;
-    will-change: auto;
-  }
+  .align-band-track { transform: none !important; }
 }
