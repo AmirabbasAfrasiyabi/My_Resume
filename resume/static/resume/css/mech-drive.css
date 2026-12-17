@@ -1,0 +1,143 @@
+/* Mechanical header — equal-gaps style, 7 gears, 2px pad, continuous */
+.eng-set-mechanical { display: none; }
+body[data-track="mechanical"] .eng-set-mechanical { display: flex; }
+
+#hero.hero {
+  --mech-bay: clamp(5.5rem, 12vw, 7.75rem);
+  --mech-line: var(--hairline, rgba(255, 255, 255, 0.09));
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mech-bay) minmax(0, 1fr) var(--mech-bay);
+  align-items: stretch;
+  column-gap: 0;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: min(44rem, calc(100svh - 5.25rem));
+  box-sizing: border-box;
+  direction: ltr;
+}
+
+body:not([data-track="mechanical"]) #hero.hero {
+  grid-template-columns: minmax(0, 1fr);
+  direction: inherit;
+}
+body:not([data-track="mechanical"]) #hero .mech-drive {
+  display: none !important;
+}
+
+body[data-track="mechanical"] #hero.hero::before,
+body[data-track="mechanical"] #hero.hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--mech-line);
+  z-index: 4;
+  pointer-events: none;
+}
+body[data-track="mechanical"] #hero.hero::before { left: var(--mech-bay); }
+body[data-track="mechanical"] #hero.hero::after { right: var(--mech-bay); }
+
+#hero .hero-copy {
+  grid-column: 2;
+  position: relative;
+  z-index: 2;
+  max-width: 34rem;
+  margin-inline: auto;
+  text-align: center;
+  padding-inline: clamp(1.5rem, 3.5vw, 2.75rem);
+  align-self: center;
+  direction: inherit;
+}
+body:not([data-track="mechanical"]) #hero .hero-copy { grid-column: 1; }
+body[data-track="mechanical"] #hero .hero-copy::before,
+body[data-track="mechanical"] #hero .hero-copy::after {
+  content: none !important;
+  display: none !important;
+}
+
+.mech-drive {
+  position: relative;
+  grid-row: 1;
+  min-height: 100%;
+  height: 100%;
+  width: 100%;
+  color: #fff;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.mech-drive-start { grid-column: 1; }
+.mech-drive-end { grid-column: 3; }
+
+.mech-assembly {
+  position: absolute;
+  inset: 2px 0; /* 2px from top & bottom lines only */
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.mech-assembly .mech-assembly-svg {
+  position: absolute;
+  top: 50%;
+  width: 68%;
+  max-width: 6rem;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+}
+
+/* equal-gaps positioning that worked */
+.mech-drive-start .mech-assembly .mech-assembly-svg {
+  left: 30%;
+}
+.mech-drive-end .mech-assembly .mech-assembly-svg {
+  left: 70%;
+}
+
+.mech-assembly-mirror .mech-assembly-svg {
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+
+body[data-track="mechanical"] .mech-sprocket {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: mech-gear-spin 7.5s linear infinite;
+}
+body[data-track="mechanical"] .mech-sprocket[data-spin="-1"] {
+  animation-name: mech-gear-spin-rev;
+}
+body[data-track="mechanical"] .mech-chain-path {
+  animation: mech-chain-run 2.8s linear infinite;
+}
+
+@keyframes mech-gear-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes mech-gear-spin-rev {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+@keyframes mech-chain-run {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -56; }
+}
+
+@media (max-width: 900px) {
+  #hero.hero { --mech-bay: clamp(4rem, 14vw, 5.5rem); }
+  .mech-assembly .mech-assembly-svg { width: 70%; max-width: 4.75rem; }
+}
+@media (max-width: 600px) {
+  #hero.hero { --mech-bay: 3rem; }
+  .mech-assembly .mech-assembly-svg { width: 72%; max-width: 2.5rem; }
+}

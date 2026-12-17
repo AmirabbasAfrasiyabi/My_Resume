@@ -5,7 +5,10 @@ from .models import AboutProfile, ContactProfile, EducationRecord, ResumeTrack, 
 
 
 def localized_value(item, field, lang):
-    return getattr(item, f"{field}_{lang}", "") if item else ""
+    if item is None:
+        return ""
+    localize = getattr(item, "localized", None)
+    return localize(field, lang) if localize else getattr(item, f"{field}_{lang}", "")
 
 
 def localize_digits(value, lang):
@@ -41,9 +44,9 @@ def home(request, lang="en", track="software"):
         lang = "en"
     if track not in {choice.value for choice in ResumeTrack}:
         track = ResumeTrack.SOFTWARE
-    about = AboutProfile.objects.filter(is_active=True, resume_type=track).first()
-    section_titles = SectionTitles.objects.filter(resume_type=track).first()
-    contacts = ContactProfile.objects.filter(is_active=True, resume_type=track).first()
+    about = AboutProfile.objects.filter(is_active=True, resume_type_id=track).first()
+    section_titles = SectionTitles.objects.filter(resume_type_id=track).first()
+    contacts = ContactProfile.objects.filter(is_active=True, resume_type_id=track).first()
     labels = {}
     for key in ("about", "experiences", "education", "skills", "contact"):
         value = localized_value(section_titles, key, lang)
@@ -52,13 +55,13 @@ def home(request, lang="en", track="software"):
     current_study = "Currently Studying" if lang == "en" else "همچنان مشغول تحصیل هستم"
     experiences = [
         {"item": item, "title": localized_value(item, "title", lang), "company": localized_value(item, "company_name", lang), "description": localized_value(item, "description", lang), "period": date_range(item, lang, current_work)}
-        for item in WorkExperience.objects.filter(is_active=True, resume_type=track)
+        for item in WorkExperience.objects.filter(is_active=True, resume_type_id=track)
     ]
     education = [
         {"item": item, "title": localized_value(item, "title", lang), "institution": localized_value(item, "institution", lang), "description": localized_value(item, "description", lang), "period": date_range(item, lang, current_study)}
-        for item in EducationRecord.objects.filter(is_active=True, resume_type=track)
+        for item in EducationRecord.objects.filter(is_active=True, resume_type_id=track)
     ]
-    categories = SkillCategory.objects.filter(is_active=True, resume_type=track).prefetch_related("skills")
+    categories = SkillCategory.objects.filter(is_active=True, resume_type_id=track).prefetch_related("skills")
     skill_groups = []
     for category in categories:
         skill_groups.append({"name": localized_value(category, "name", lang), "icon": category.icon, "skills": [{"name": localized_value(skill, "name", lang), "icon": skill.icon} for skill in category.skills.filter(is_active=True)]})
@@ -67,7 +70,7 @@ def home(request, lang="en", track="software"):
         ("github", "GitHub", contacts.github_url if contacts else "", contacts.github_url if contacts else ""),
         ("linkedin", "LinkedIn", contacts.linkedin_url if contacts else "", contacts.linkedin_url if contacts else ""),
         ("email", "Email", about.email if about else "", f"mailto:{about.email}" if about and about.email else ""),
-        ("phone", "Phone", about.phone if about else "", f"tel:{about.phone}" if about and about.phone else ""),
+        ("phone", "Phone", about.phone_number if about else "", f"tel:{about.phone_number}" if about and about.phone_number else ""),
     ]
     contact_cards = [{"kind": kind, "label": label if lang == "en" else {"github": "گیت‌هاب", "linkedin": "لینکدین", "email": "ایمیل", "phone": "تلفن"}[kind], "value": value, "href": href} for kind, label, value, href in candidates if value]
     context = {

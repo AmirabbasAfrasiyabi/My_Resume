@@ -1,13 +1,19 @@
 from django.contrib import admin
 from django.db import models
 from django_summernote.widgets import SummernoteWidget
-from .models import AboutProfile, ContactProfile, EducationRecord, SectionTitles, Skill, SkillCategory, WorkExperience
+from .models import AboutProfile, ContactProfile, EducationRecord, ResumeTrackProfile, SectionTitles, Skill, SkillCategory, WorkExperience
 
 
 class BilingualResumeAdmin(admin.ModelAdmin):
     list_filter = ("resume_type", "is_active")
     list_editable = ("is_active",)
     formfield_overrides = {models.TextField: {"widget": SummernoteWidget()}}
+
+
+@admin.register(ResumeTrackProfile)
+class ResumeTrackProfileAdmin(admin.ModelAdmin):
+    list_display = ("slug", "name_en", "name_fa")
+    search_fields = ("slug", "name_en", "name_fa")
 
 
 @admin.register(AboutProfile)
@@ -17,7 +23,7 @@ class AboutProfileAdmin(BilingualResumeAdmin):
         ("Resume", {"fields": ("resume_type", "is_active")}),
         ("English", {"fields": ("intro_en", "description_en")}),
         ("Persian", {"fields": ("intro_fa", "description_fa")}),
-        ("Contact details", {"fields": ("phone", "email")}),
+        ("Contact details", {"fields": ("phone_number", "email")}),
     )
 
 
