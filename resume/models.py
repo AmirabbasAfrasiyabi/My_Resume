@@ -8,9 +8,11 @@ class ResumeTrack(models.TextChoices):
 
 
 class ResumeTrackProfile(models.Model):
-    """Normalized database record for one bilingual professional track."""
+    """Normalized database record for one bilingual
+    professional track."""
 
-    slug = models.SlugField(max_length=16, unique=True, choices=ResumeTrack.choices)
+    slug = models.SlugField(max_length=16, unique=True,
+                            choices=ResumeTrack.choices)
     name_en = models.CharField(max_length=80)
     name_fa = models.CharField(max_length=80)
 
@@ -21,6 +23,39 @@ class ResumeTrackProfile(models.Model):
 
     def __str__(self):
         return self.name_en
+
+class HeroProfile(models.Model):
+    """Header / hero only (top of page). Separate from About."""
+
+    resume_type = models.ForeignKey(
+        ResumeTrackProfile,
+        to_field="slug",
+        db_column="resume_type",
+        related_name="hero_profiles",
+        on_delete=models.PROTECT,
+        default=ResumeTrack.SOFTWARE,
+    )
+    first_name_en = models.CharField(max_length=80, blank=True, default="")
+    first_name_fa = models.CharField(max_length=80, blank=True, default="")
+    last_name_en = models.CharField(max_length=80, blank=True, default="")
+    last_name_fa = models.CharField(max_length=80, blank=True, default="")
+
+    # Job title comes from ResumeTrackProfile.name_*
+    # (software vs mechanical) — not stored here.
+
+    tagline_en = models.TextField(null=True, blank=True)
+    tagline_fa = models.TextField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Hero Profile"
+        verbose_name_plural = "Hero Profiles"
+
+    def __str__(self):
+        return str(self.resume_type)
+
+    def localized(self, field, lang):
+        return getattr(self, f"{field}_{lang}", "") or ""
 
 class AboutProfile(models.Model):
     resume_type = models.ForeignKey(

@@ -1,7 +1,16 @@
 from django.contrib import admin
 from django.db import models
 from django_summernote.widgets import SummernoteWidget
-from .models import AboutProfile, ContactProfile, EducationRecord, ResumeTrackProfile, SectionTitles, Skill, SkillCategory, WorkExperience
+from .models import (AboutProfile,
+                     ContactProfile,
+                     EducationRecord,
+                     HeroProfile,
+                     ResumeTrackProfile,
+                     SectionTitles,
+                     Skill,
+                     SkillCategory,
+                     WorkExperience,
+)
 
 
 class BilingualResumeAdmin(admin.ModelAdmin):
@@ -16,14 +25,67 @@ class ResumeTrackProfileAdmin(admin.ModelAdmin):
     search_fields = ("slug", "name_en", "name_fa")
 
 
+@admin.register(HeroProfile)
+class HeroProfileAdmin(BilingualResumeAdmin):
+    list_display = (
+        "resume_type",
+        "first_name_en",
+        "last_name_en",
+        "is_active",
+    )
+    fieldsets = (
+        ("Resume track", {
+            "fields": ("resume_type", "is_active"),
+            "description": (
+                "Job title is taken from the track "
+                "name (Software / Mechanical), not "
+                "edited here."
+            ),
+        }),
+        ("Name (English)", {
+            "fields": (
+                "first_name_en",
+                "last_name_en",
+            ),
+        }),
+        ("Name (Persian)", {
+            "fields": (
+                "first_name_fa",
+                "last_name_fa",
+            ),
+        }),
+        ("Tagline (English)", {
+            "fields": ("tagline_en",),
+        }),
+        ("Tagline (Persian)", {
+            "fields": ("tagline_fa",),
+        }),
+    )
+
 @admin.register(AboutProfile)
 class AboutProfileAdmin(BilingualResumeAdmin):
     list_display = ("resume_type", "email", "is_active")
     fieldsets = (
-        ("Resume", {"fields": ("resume_type", "is_active")}),
-        ("English", {"fields": ("intro_en", "description_en")}),
-        ("Persian", {"fields": ("intro_fa", "description_fa")}),
-        ("Contact details", {"fields": ("phone_number", "email")}),
+        ("Resume", {
+            "fields": ("resume_type", "is_active"),
+        }),
+        ("About section (English)", {
+            "fields": ("intro_en", "description_en"),
+            "description": (
+                "Below the resume switcher only. "
+                "Not used in the hero header."
+            ),
+        }),
+        ("About section (Persian)", {
+            "fields": ("intro_fa", "description_fa"),
+            "description": (
+                "Below the resume switcher only. "
+                "Not used in the hero header."
+            ),
+        }),
+        ("Contact details", {
+            "fields": ("phone_number", "email"),
+        }),
     )
 
 

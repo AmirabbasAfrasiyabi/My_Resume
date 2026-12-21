@@ -1,6 +1,17 @@
 from django.shortcuts import redirect, render
+from django.utils.html import strip_tags
 import jdatetime
-from .models import AboutProfile, ContactProfile, EducationRecord, ResumeTrack, SectionTitles, SkillCategory, WorkExperience
+from .models import (
+    AboutProfile,
+    ContactProfile,
+    EducationRecord,
+    HeroProfile,
+    ResumeTrack,
+    ResumeTrackProfile,
+    SectionTitles,
+    SkillCategory,
+    WorkExperience,
+)
 
 
 
@@ -44,9 +55,21 @@ def home(request, lang="en", track="software"):
         lang = "en"
     if track not in {choice.value for choice in ResumeTrack}:
         track = ResumeTrack.SOFTWARE
-    about = AboutProfile.objects.filter(is_active=True, resume_type_id=track).first()
-    section_titles = SectionTitles.objects.filter(resume_type_id=track).first()
-    contacts = ContactProfile.objects.filter(is_active=True, resume_type_id=track).first()
+    about = AboutProfile.objects.filter(
+        is_active=True, resume_type_id=track
+    ).first()
+    hero_row = HeroProfile.objects.filter(
+        is_active=True, resume_type_id=track
+    ).first()
+    track_profile = ResumeTrackProfile.objects.filter(
+        slug=track
+    ).first()
+    section_titles = SectionTitles.objects.filter(
+        resume_type_id=track
+    ).first()
+    contacts = ContactProfile.objects.filter(
+        is_active=True, resume_type_id=track
+    ).first()
     labels = {}
     for key in ("about", "experiences", "education", "skills", "contact"):
         value = localized_value(section_titles, key, lang)
@@ -72,19 +95,77 @@ def home(request, lang="en", track="software"):
         ("email", "Email", about.email if about else "", f"mailto:{about.email}" if about and about.email else ""),
         ("phone", "Phone", about.phone_number if about else "", f"tel:{about.phone_number}" if about and about.phone_number else ""),
     ]
-    contact_cards = [{"kind": kind, "label": label if lang == "en" else {"github": "گیت‌هاب", "linkedin": "لینکدین", "email": "ایمیل", "phone": "تلفن"}[kind], "value": value, "href": href} for kind, label, value, href in candidates if value]
+    contact_cards = [
+        {
+            "kind": kind,
+            "label": (
+                label
+                if lang == "en"
+                else {
+                    "github": "گیت‌هاب",
+                    "linkedin": "لینکدین",
+                    "email": "ایمیل",
+                    "phone": "تلفن",
+                }[kind]
+            ),
+            "value": value,
+            "href": href,
+        }
+        for kind, label, value, href in candidates
+        if value
+    ]
+
+    # Hero (top of page) — HeroProfile only
+    # Job title = selected track name (2 careers)
+    job_title = ""
+    if track_profile:
+        job_title = localized_value(
+            track_profile, "name", lang
+        )
+    hero = {
+        "first_name": localized_value(
+            hero_row, "first_name", lang
+        ),
+        "last_name": localized_value(
+            hero_row, "last_name", lang
+        ),
+        "job_title": job_title,
+        # Plain text only — strip HTML from editor
+        "description": strip_tags(
+            localized_value(
+                hero_row, "tagline", lang
+            )
+            or ""
+        ).strip(),
+        "full_name": "",
+    }
+    if hero["first_name"] or hero["last_name"]:
+        hero["full_name"] = (
+            f"{hero['first_name']} {hero['last_name']}"
+        ).strip()
+
+    # About section (below switcher) — AboutProfile
+    about_text = (
+        localized_value(about, "intro", lang)
+        or localized_value(about, "description", lang)
+    )
+
     context = {
         "lang": lang,
         "track": track,
         "labels": labels,
         "about": about,
+        "hero": hero,
+        "about_text": about_text,
         "contacts": contacts,
         "experiences": experiences,
         "education": education,
         "skill_groups": skill_groups,
         "contact_cards": contact_cards,
     }
-    return render(request, "resume/index.html", context)
+    return render(
+        request, "resume/index.html", context
+    )
 
 
 def legacy_resume(request, lang="en", track="software"):

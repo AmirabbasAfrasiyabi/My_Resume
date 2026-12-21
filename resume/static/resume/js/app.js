@@ -214,6 +214,7 @@
     prepareReveal();
     playReveal();
     runHeroTyping();
+    updateEngProgress();
     const switcher = document.querySelector(".resume-switcher-section");
     if (switcher) switcher.removeAttribute("aria-busy");
     return currentTrack !== document.body.dataset.track;
@@ -355,9 +356,34 @@
   window.addEventListener("resize", onAlignScroll, { passive: true });
   updateAlignBand();
 
+  /* ── Engineering header: scroll-driven gears / circuit ── */
+  let engFrame = 0;
+  const updateEngProgress = () => {
+    engFrame = 0;
+    const hero = document.getElementById("hero");
+    if (!hero || reduced) {
+      if (hero) hero.style.setProperty("--eng-progress", "0");
+      return;
+    }
+    const rect = hero.getBoundingClientRect();
+    const viewH = window.innerHeight || 1;
+    /* Progress while hero is in / leaving the viewport (0 at top, grows with scroll) */
+    const raw = (viewH * 0.55 - rect.top) / (viewH * 0.9 + Math.max(rect.height * 0.35, 1));
+    const progress = Math.min(1.35, Math.max(0, raw)); /* allow a bit over 1 for extra rotation */
+    hero.style.setProperty("--eng-progress", progress.toFixed(4));
+  };
+  const onEngScroll = () => {
+    if (engFrame) return;
+    engFrame = window.requestAnimationFrame(updateEngProgress);
+  };
+  window.addEventListener("scroll", onEngScroll, { passive: true });
+  window.addEventListener("resize", onEngScroll, { passive: true });
+  updateEngProgress();
+
   siteReady.then(() => window.setTimeout(() => {
     playReveal();
     runHeroTyping();
     updateAlignBand();
+    updateEngProgress();
   }, 350));
 })();
