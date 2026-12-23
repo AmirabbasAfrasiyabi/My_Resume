@@ -215,6 +215,7 @@
     playReveal();
     runHeroTyping();
     updateEngProgress();
+    startSnakeAnimations();
     const switcher = document.querySelector(".resume-switcher-section");
     if (switcher) switcher.removeAttribute("aria-busy");
     return currentTrack !== document.body.dataset.track;
@@ -380,10 +381,186 @@
   window.addEventListener("resize", onEngScroll, { passive: true });
   updateEngProgress();
 
+
+  /* ── Software side: snake eats contribution cells, then refreshes ── */
+  const SNAKE_COLORS = [0, 1, 2, 3, 4];
+  let snakeTimers = [];
+  let snakeRunning = false;
+
+  const clearSnakeTimers = () => {
+    snakeTimers.forEach(id => window.clearTimeout(id));
+    snakeTimers = [];
+    snakeRunning = false;
+  };
+
+  const randomLevel = () => {
+    const r = Math.random();
+    if (r < 0.28) return 0;
+    if (r < 0.48) return 1;
+    if (r < 0.68) return 2;
+    if (r < 0.86) return 3;
+    return 4;
+  };
+
+  const refillGrid = (cells, cols, rows) => {
+    cells.forEach((cell, i) => {
+      const c = i % cols;
+      let level = randomLevel();
+      if ((c === 1 || c === 2 || c === 3) && level === 0 && Math.random() < 0.35) {
+        level = 1 + Math.floor(Math.random() * 3);
+      }
+      cell.dataset.level = String(level);
+      cell.classList.remove("is-snake", "is-snake-head", "just-eaten");
+    });
+  };
+
+  const runSnakeOnBoard = (board) => {
+    const grid = board.querySelector(".gh-snake-grid");
+    if (!grid) return;
+    const cols = Number(grid.dataset.cols) || 5;
+    const rows = Number(grid.dataset.rows) || 26;
+    const cells = [...grid.querySelectorAll(".gh-cell")];
+    if (cells.length !== cols * rows) return;
+
+    const idx = (r, c) => r * cols + c;
+    const inBounds = (r, c) => r >= 0 && r < rows && c >= 0 && c < cols;
+
+    let snake = [{ r: 0, c: 0 }];
+    let dir = { r: 1, c: 0 };
+    let stepMs = 120;
+    let eaten = 0;
+    let steps = 0;
+    const maxSteps = cols * rows * 3;
+
+    const paint = () => {
+      cells.forEach(cell => {
+        cell.classList.remove("is-snake", "is-snake-head");
+      });
+      snake.forEach((seg, i) => {
+        const el = cells[idx(seg.r, seg.c)];
+        if (!el) return;
+        if (i === snake.length - 1) el.classList.add("is-snake-head");
+        else el.classList.add("is-snake");
+      });
+    };
+
+    const foodLeft = () =>
+      cells.some(cell => Number(cell.dataset.level) > 0 &&
+        !cell.classList.contains("is-snake") &&
+        !cell.classList.contains("is-snake-head"));
+
+    const chooseDir = (head) => {
+      const options = [
+        { r: 1, c: 0 },
+        { r: -1, c: 0 },
+        { r: 0, c: 1 },
+        { r: 0, c: -1 },
+      ];
+      // Prefer continuing forward, then toward food
+      const scored = options
+        .map(d => {
+          const nr = head.r + d.r;
+          const nc = head.c + d.c;
+          if (!inBounds(nr, nc)) return null;
+          // avoid self (except tail about to move)
+          const hitBody = snake.slice(1).some(s => s.r === nr && s.c === nc);
+          if (hitBody) return null;
+          const cell = cells[idx(nr, nc)];
+          const level = Number(cell.dataset.level) || 0;
+          let score = level * 10;
+          if (d.r === dir.r && d.c === dir.c) score += 3;
+          // slight bias downward for vertical boards
+          if (d.r === 1) score += 1;
+          return { d, score, nr, nc, level };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score);
+      if (!scored.length) return null;
+      return scored[0];
+    };
+
+    const tick = () => {
+      if (document.body.dataset.track !== "software") {
+        clearSnakeTimers();
+        return;
+      }
+      steps += 1;
+      const head = snake[snake.length - 1];
+      const next = chooseDir(head);
+      if (!next || steps > maxSteps) {
+        // refresh board and restart
+        const t = window.setTimeout(() => {
+          refillGrid(cells, cols, rows);
+          snake = [{ r: 0, c: Math.floor(cols / 2) }];
+          dir = { r: 1, c: 0 };
+          eaten = 0;
+          steps = 0;
+          paint();
+          const t2 = window.setTimeout(tick, 400);
+          snakeTimers.push(t2);
+        }, 500);
+        snakeTimers.push(t);
+        return;
+      }
+      dir = next.d;
+      const nr = next.nr;
+      const nc = next.nc;
+      const cell = cells[idx(nr, nc)];
+      const level = Number(cell.dataset.level) || 0;
+      snake.push({ r: nr, c: nc });
+      if (level > 0) {
+        cell.dataset.level = "0";
+        cell.classList.add("just-eaten");
+        window.setTimeout(() => cell.classList.remove("just-eaten"), 150);
+        eaten += 1;
+        // grow: keep tail sometimes
+        if (snake.length > 5 && Math.random() < 0.35) {
+          snake.shift();
+        }
+        if (snake.length > 10) snake.shift();
+      } else {
+        snake.shift();
+      }
+      // cap length
+      while (snake.length > 8) snake.shift();
+      paint();
+
+      if (!foodLeft()) {
+        const t = window.setTimeout(() => {
+          refillGrid(cells, cols, rows);
+          snake = [{ r: 0, c: Math.floor(cols / 2) }];
+          dir = { r: 1, c: 0 };
+          steps = 0;
+          paint();
+          const t2 = window.setTimeout(tick, 450);
+          snakeTimers.push(t2);
+        }, 600);
+        snakeTimers.push(t);
+        return;
+      }
+      const t = window.setTimeout(tick, stepMs);
+      snakeTimers.push(t);
+    };
+
+    paint();
+    const t = window.setTimeout(tick, 350);
+    snakeTimers.push(t);
+  };
+
+  const startSnakeAnimations = () => {
+    clearSnakeTimers();
+    if (reduced) return;
+    if (document.body.dataset.track !== "software") return;
+    document.querySelectorAll(".gh-snake-board").forEach(runSnakeOnBoard);
+    snakeRunning = true;
+  };
+
+
   siteReady.then(() => window.setTimeout(() => {
     playReveal();
     runHeroTyping();
     updateAlignBand();
     updateEngProgress();
+    startSnakeAnimations();
   }, 350));
 })();
