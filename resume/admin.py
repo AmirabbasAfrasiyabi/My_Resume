@@ -1,15 +1,16 @@
 from django.contrib import admin
 from django.db import models
 from django_summernote.widgets import SummernoteWidget
-from .models import (AboutProfile,
-                     ContactProfile,
-                     EducationRecord,
-                     HeroProfile,
-                     ResumeTrackProfile,
-                     SectionTitles,
-                     Skill,
-                     SkillCategory,
-                     WorkExperience,
+from .models import (
+    AboutProfile,
+    ContactProfile,
+    EducationRecord,
+    HeroProfile,
+    ResumeTrackProfile,
+    SectionTitles,
+    Skill,
+    SkillCategory,
+    WorkExperience,
 )
 
 
@@ -27,65 +28,33 @@ class ResumeTrackProfileAdmin(admin.ModelAdmin):
 
 @admin.register(HeroProfile)
 class HeroProfileAdmin(BilingualResumeAdmin):
-    list_display = (
-        "resume_type",
-        "first_name_en",
-        "last_name_en",
-        "is_active",
-    )
+    list_display = ("resume_type", "first_name_en", "last_name_en", "is_active")
     fieldsets = (
         ("Resume track", {
             "fields": ("resume_type", "is_active"),
-            "description": (
-                "Job title is taken from the track "
-                "name (Software / Mechanical), not "
-                "edited here."
-            ),
+            "description": "Job title is taken from the track name (Software / Mechanical), not edited here.",
         }),
-        ("Name (English)", {
-            "fields": (
-                "first_name_en",
-                "last_name_en",
-            ),
-        }),
-        ("Name (Persian)", {
-            "fields": (
-                "first_name_fa",
-                "last_name_fa",
-            ),
-        }),
-        ("Tagline (English)", {
-            "fields": ("tagline_en",),
-        }),
-        ("Tagline (Persian)", {
-            "fields": ("tagline_fa",),
-        }),
+        ("Name (English)", {"fields": ("first_name_en", "last_name_en")}),
+        ("Name (Persian)", {"fields": ("first_name_fa", "last_name_fa")}),
+        ("Tagline (English)", {"fields": ("tagline_en",)}),
+        ("Tagline (Persian)", {"fields": ("tagline_fa",)}),
     )
+
 
 @admin.register(AboutProfile)
 class AboutProfileAdmin(BilingualResumeAdmin):
     list_display = ("resume_type", "email", "is_active")
     fieldsets = (
-        ("Resume", {
-            "fields": ("resume_type", "is_active"),
-        }),
+        ("Resume", {"fields": ("resume_type", "is_active")}),
         ("About section (English)", {
-            "fields": ("intro_en", "description_en"),
-            "description": (
-                "Below the resume switcher only. "
-                "Not used in the hero header."
-            ),
+            "fields": ("intro_en", "description_en", "highlights_en"),
+            "description": "Below the resume switcher only. Separate highlight phrases with commas.",
         }),
         ("About section (Persian)", {
-            "fields": ("intro_fa", "description_fa"),
-            "description": (
-                "Below the resume switcher only. "
-                "Not used in the hero header."
-            ),
+            "fields": ("intro_fa", "description_fa", "highlights_fa"),
+            "description": "Below the resume switcher only. Separate highlight phrases with commas.",
         }),
-        ("Contact details", {
-            "fields": ("phone_number", "email"),
-        }),
+        ("Contact details", {"fields": ("phone_number", "email")}),
     )
 
 
@@ -158,4 +127,6 @@ class SectionTitlesAdmin(admin.ModelAdmin):
         ("Resume", {"fields": ("resume_type",)}),
         ("English headings", {"fields": ("about_en", "experiences_en", "education_en", "skills_en", "contact_en")}),
         ("Persian headings", {"fields": ("about_fa", "experiences_fa", "education_fa", "skills_fa", "contact_fa")}),
+        ("English texts", {"fields": ("contact_button_en", "back_to_top_en", "current_work_en", "current_study_en", "github_label_en", "linkedin_label_en", "email_label_en", "phone_label_en")}),
+        ("Persian texts", {"fields": ("contact_button_fa", "back_to_top_fa", "current_work_fa", "current_study_fa", "github_label_fa", "linkedin_label_fa", "email_label_fa", "phone_label_fa")}),
     )

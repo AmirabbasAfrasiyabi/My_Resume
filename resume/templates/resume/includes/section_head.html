@@ -1,0 +1,6 @@
+{% if title.tail %}
+<header class="sx-head" data-sx>
+  <h2 id="{{ title.key }}-title">{% if title.head %}{{ title.head }} {% endif %}<em>{{ title.tail }}</em></h2>
+  <span class="sx-line" aria-hidden="true"></span>
+</header>
+{% endif %}

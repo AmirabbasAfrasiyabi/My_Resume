@@ -1,107 +1,47 @@
 {% load static %}
 <!doctype html>
-<html
-  lang="{{ lang }}"
-  dir="{% if lang == 'fa' %}rtl{% else %}ltr{% endif %}"
->
+<html lang="{{ lang }}" dir="{% if lang == 'fa' %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="utf-8">
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  >
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101114">
   <script>
-    if (!window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches) {
-      document.documentElement.classList.add(
-        "intro-pending"
-      );
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("intro-pending");
     }
   </script>
-  <meta
-    name="description"
-    content="{% if hero.full_name %}{{ hero.full_name }}{% if hero.job_title %} — {{ hero.job_title }}{% endif %}{% else %}Portfolio{% endif %}"
-  >
-  <title>
-    {% if hero.full_name %}
-      {{ hero.full_name }}
-      {% if hero.job_title %}
-        | {{ hero.job_title }}
-      {% endif %}
-    {% else %}
-      Portfolio
-    {% endif %}
-  </title>
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="{% static 'resume/images/logo.svg' %}"
-  >
-  <link
-    rel="stylesheet"
-    href="{% static 'resume/css/style.css' %}"
-  >
-  <link
-    rel="stylesheet"
-    href="{% static 'resume/css/stage-one.css' %}"
-  >
-  <link
-    rel="stylesheet"
-    href="{% static 'resume/css/refinements.css' %}?v=41"
-  >
-  <link
-    rel="stylesheet"
-    href="{% static 'resume/css/portfolio.css' %}?v=9"
-  >
-  <link
-    rel="stylesheet"
-    href="{% static 'resume/css/hairline-grid.css' %}?v=1"
-  >
-  <link
-    rel="stylesheet"
-    href="{% static 'resume/css/mech-drive-centered.css' %}?v=9"
-  >
+  <meta name="description" content="{% if hero.full_name %}{{ hero.full_name }}{% if hero.job_title %} — {{ hero.job_title }}{% endif %}{% else %}Portfolio{% endif %}">
+  <title>{% if hero.full_name %}{{ hero.full_name }}{% if hero.job_title %} | {{ hero.job_title }}{% endif %}{% else %}Portfolio{% endif %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'resume/images/logo.svg' %}">
+  <link rel="stylesheet" href="{% static 'resume/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'resume/css/stage-one.css' %}">
+  <link rel="stylesheet" href="{% static 'resume/css/refinements.css' %}?v=41">
+  <link rel="stylesheet" href="{% static 'resume/css/portfolio.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'resume/css/hairline-grid.css' %}?v=1">
+  <link rel="stylesheet" href="{% static 'resume/css/mech-drive-centered.css' %}?v=9">
+  <link rel="stylesheet" href="{% static 'resume/css/about.css' %}?v=6">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Instrument+Serif:ital@1&family=Lalezar&display=swap">
 </head>
 <body data-track="{{ track }}">
   <div class="site-intro-logo" aria-hidden="true">
     <div class="site-intro-mark">
-      <img
-        src="{% static 'resume/images/logo.svg' %}"
-        alt=""
-      >
+      <img src="{% static 'resume/images/logo.svg' %}" alt="">
       <span class="site-intro-bar"></span>
     </div>
   </div>
 
   <header class="topbar">
-    <a
-      class="wordmark"
-      href="#hero"
-      aria-label="{{ hero.full_name|default:'Home' }}"
-      lang="en"
-      dir="ltr"
-    >
-      <img
-        class="brand-logo"
-        src="{% static 'resume/images/logo.svg' %}"
-        alt=""
-      >
+    <a class="wordmark" href="#hero" aria-label="{{ hero.full_name|default:'Home' }}" lang="en" dir="ltr">
+      <img class="brand-logo" src="{% static 'resume/images/logo.svg' %}" alt="">
     </a>
     <nav class="main-nav">
       <a href="#about" data-en="About" data-fa="درباره ما">About</a>
       <a href="#experiences" data-en="Work Experience" data-fa="تجربه کاری">Work Experience</a>
       <a href="#education" data-en="Education" data-fa="تحصیلات">Education</a>
       <a href="#skills" data-en="Skills" data-fa="مهارت‌ها">Skills</a>
-      <a href="#contact" data-en="Contact" data-fa="ارتباط">Contact</a>
     </nav>
     <div class="topbar-actions">
-      <a
-        class="lang"
-        href="{% if lang == 'fa' %}{% if track == 'mechanical' %}{% url 'resume-en-mechanical' %}{% else %}{% url 'resume-en-software' %}{% endif %}{% else %}{% if track == 'mechanical' %}{% url 'resume-fa-mechanical' %}{% else %}{% url 'resume-fa-software' %}{% endif %}{% endif %}"
-        aria-label="Change language"
-      >
+      <a class="lang" href="{% if lang == 'fa' %}{% if track == 'mechanical' %}{% url 'resume-en-mechanical' %}{% else %}{% url 'resume-en-software' %}{% endif %}{% else %}{% if track == 'mechanical' %}{% url 'resume-fa-mechanical' %}{% else %}{% url 'resume-fa-software' %}{% endif %}{% endif %}" aria-label="Change language">
         {% if lang == 'fa' %}EN ↗{% else %}فا ↗{% endif %}
       </a>
       <button class="menu" aria-label="Menu">☰</button>
@@ -124,11 +64,7 @@
       </div>
 
       <div class="hero-copy">
-        <h1
-          class="hero-name"
-          id="hero-name"
-          aria-label="{{ hero.full_name }}"
-        >
+        <h1 class="hero-name" id="hero-name" aria-label="{{ hero.full_name }}">
           <span class="hero-name-line hero-first-line">
             <span class="hero-type" id="hero-first-name">{{ hero.first_name }}</span>
             <span class="cursor" id="hero-cursor" aria-hidden="true">_</span>
@@ -137,16 +73,8 @@
             <span class="hero-type" id="hero-last-name">{{ hero.last_name }}</span>
           </span>
         </h1>
-        <p
-          class="hero-title"
-          id="hero-title"
-          aria-label="{{ hero.job_title }}"
-        >{{ hero.job_title }}</p>
-        <p
-          class="hero-description"
-          id="hero-description"
-          aria-label="{{ hero.description }}"
-        >{{ hero.description }}</p>
+        <p class="hero-title" id="hero-title" aria-label="{{ hero.job_title }}">{{ hero.job_title }}</p>
+        <p class="hero-description" id="hero-description" aria-label="{{ hero.description }}">{{ hero.description }}</p>
       </div>
 
       <div class="eng-drive eng-drive-end" aria-hidden="true">
@@ -165,19 +93,9 @@
 
     <section id="resume-switcher" class="resume-switcher-section wrap">
       <div class="switcher-intro">
-        <span
-          class="switcher-kicker"
-          data-en="SELECT A PROFILE"
-          data-fa="انتخاب مسیر حرفه‌ای"
-        >SELECT A PROFILE</span>
-        <h2
-          data-en="Two disciplines. One portfolio."
-          data-fa="دو تخصص، یک پورتفولیو"
-        >Two disciplines. One portfolio.</h2>
-        <p
-          data-en="Choose the resume that best fits your opportunity."
-          data-fa="رزومهٔ متناسب با فرصت موردنظرت را انتخاب کن."
-        >Choose the resume that best fits your opportunity.</p>
+        <span class="switcher-kicker" data-en="SELECT A PROFILE" data-fa="انتخاب مسیر حرفه‌ای">SELECT A PROFILE</span>
+        <h2 data-en="Two disciplines. One portfolio." data-fa="دو تخصص، یک پورتفولیو">Two disciplines. One portfolio.</h2>
+        <p data-en="Choose the resume that best fits your opportunity." data-fa="رزومهٔ متناسب با فرصت موردنظرت را انتخاب کن.">Choose the resume that best fits your opportunity.</p>
       </div>
       <div class="resume-card-grid">
         <a
@@ -188,19 +106,11 @@
         >
           <span class="resume-card-head">
             <span class="resume-card-icon" aria-hidden="true">{ }</span>
-            <strong
-              class="resume-card-title"
-              data-en="Software Engineering"
-              data-fa="مهندسی نرم‌افزار"
-            >Software Engineering</strong>
+            <strong class="resume-card-title" data-en="Software Engineering" data-fa="مهندسی نرم‌افزار">Software Engineering</strong>
             <span class="resume-card-arrow" aria-hidden="true">↗</span>
           </span>
           <span class="resume-card-body">
-            <span
-              class="resume-card-desc"
-              data-en="Reliable software, engineered with precision."
-              data-fa="سیستم‌های نرم‌افزاری مقیاس‌پذیر، پایدار و مهندسی‌شده با دقت"
-            >Reliable software, engineered with precision.</span>
+            <span class="resume-card-desc" data-en="Reliable software, engineered with precision." data-fa="سیستم‌های نرم‌افزاری مقیاس‌پذیر، پایدار و مهندسی‌شده با دقت">Reliable software, engineered with precision.</span>
           </span>
         </a>
         <a
@@ -211,19 +121,11 @@
         >
           <span class="resume-card-head">
             <span class="resume-card-icon" aria-hidden="true">⚙︎</span>
-            <strong
-              class="resume-card-title"
-              data-en="Mechanical Engineering"
-              data-fa="مهندسی مکانیک"
-            >Mechanical Engineering</strong>
+            <strong class="resume-card-title" data-en="Mechanical Engineering" data-fa="مهندسی مکانیک">Mechanical Engineering</strong>
             <span class="resume-card-arrow" aria-hidden="true">↗</span>
           </span>
           <span class="resume-card-body">
-            <span
-              class="resume-card-desc"
-              data-en="Mechanical systems designed to perform and endure."
-              data-fa="سامانه‌های مکانیکی طراحی‌شده برای عملکرد، دوام و قابلیت اطمینان"
-            >Mechanical systems designed to perform and endure.</span>
+            <span class="resume-card-desc" data-en="Mechanical systems designed to perform and endure." data-fa="سامانه‌های مکانیکی طراحی‌شده برای عملکرد، دوام و قابلیت اطمینان">Mechanical systems designed to perform and endure.</span>
           </span>
         </a>
       </div>
@@ -233,98 +135,71 @@
       </a>
     </section>
 
-    <section class="align-band" aria-hidden="true">
-      <div class="align-band-track align-band-track-a">
-        {% for i in "xxxxxxxxxxxxxxxxxxxx" %}
-          <span class="align-cell"></span>
+    {% include "resume/includes/about.html" %}
+
+    <section id="experiences" class="sx wrap"{% if not titles.experiences.tail and not experiences %} hidden{% endif %}>
+      {% include "resume/includes/section_head.html" with title=titles.experiences %}
+      <div class="sx-body">
+      <div class="sx-list">
+        {% for entry in experiences %}
+          <article class="sx-card" data-sx>
+            <span class="sx-meta">{{ entry.period }}</span>
+            <h3>{{ entry.title }}</h3>
+            <p class="sx-org">{{ entry.company }}</p>
+            <div class="sx-rich">{{ entry.description|safe }}</div>
+          </article>
         {% endfor %}
       </div>
-      <div class="align-band-track align-band-track-b">
-        {% for i in "xxxxxxxxxxxxxxxxxxxx" %}
-          <span class="align-cell"></span>
+      </div>
+    </section>
+
+    <section id="education" class="sx wrap"{% if not titles.education.tail and not education %} hidden{% endif %}>
+      {% include "resume/includes/section_head.html" with title=titles.education %}
+      <div class="sx-body">
+      <div class="sx-list">
+        {% for entry in education %}
+          <article class="sx-card" data-sx>
+            <span class="sx-meta">{{ entry.period }}</span>
+            <h3>{{ entry.title }}</h3>
+            <p class="sx-org">{{ entry.institution }}</p>
+            <div class="sx-rich">{{ entry.description|safe }}</div>
+          </article>
         {% endfor %}
       </div>
-    </section>
-
-    <section id="about" class="section wrap content-section">
-      <div class="section-head">
-        <h2 lang="{{ lang }}">{{ labels.about }}</h2>
-      </div>
-      <div class="section-body">
-        {% if about_text %}
-          <div class="section-richtext about-intro">
-            {{ about_text|linebreaksbr }}
-          </div>
-        {% else %}
-          <p
-            class="section-wip"
-            data-en="Under construction."
-            data-fa="در دست احداث."
-          >Under construction.</p>
-        {% endif %}
       </div>
     </section>
 
-    <section id="experiences" class="section wrap content-section">
-      <div class="section-head">
-        <h2 lang="{{ lang }}">{{ labels.experiences }}</h2>
+    <section id="skills" class="sx wrap"{% if not titles.skills.tail and not skill_groups %} hidden{% endif %}>
+      {% include "resume/includes/section_head.html" with title=titles.skills %}
+      <div class="sx-body">
+      <div class="sx-grid">
+        {% for group in skill_groups %}
+          <article class="sx-card" data-sx>
+            <h3>{{ group.name }}</h3>
+            <ul class="sx-tags">
+              {% for skill in group.skills %}<li>{{ skill.name }}</li>{% endfor %}
+            </ul>
+          </article>
+        {% endfor %}
       </div>
-      <div class="section-body">
-        <p
-          class="section-wip"
-          data-en="Under construction."
-          data-fa="در دست احداث."
-        >Under construction.</p>
-      </div>
-    </section>
-
-    <section id="education" class="section wrap content-section">
-      <div class="section-head">
-        <h2 lang="{{ lang }}">{{ labels.education }}</h2>
-      </div>
-      <div class="section-body">
-        <p
-          class="section-wip"
-          data-en="Under construction."
-          data-fa="در دست احداث."
-        >Under construction.</p>
       </div>
     </section>
 
-    <section id="skills" class="section wrap content-section">
-      <div class="section-head">
-        <h2 lang="{{ lang }}">{{ labels.skills }}</h2>
-      </div>
-      <div class="section-body">
-        <p
-          class="section-wip"
-          data-en="Under construction."
-          data-fa="در دست احداث."
-        >Under construction.</p>
-      </div>
-    </section>
-
-    <section id="contact" class="section wrap content-section">
-      <div class="section-head">
-        <h2 lang="{{ lang }}">{{ labels.contact }}</h2>
-      </div>
-      <div class="section-body">
-        <p
-          class="section-wip"
-          data-en="Under construction."
-          data-fa="در دست احداث."
-        >Under construction.</p>
+    {% if ui.back_to_top %}
+      <div class="sx-top wrap">
         <a class="back-to-top" href="#hero">
-          <span data-en="Back to top" data-fa="بازگشت به بالا">Back to top</span>
+          <span>{{ ui.back_to_top }}</span>
           <span class="back-to-top-icon" aria-hidden="true">↑</span>
         </a>
       </div>
-    </section>
+    {% endif %}
   </main>
 
   <script>
     window.PORTFOLIO_LANG = "{{ lang }}";
   </script>
   <script src="{% static 'resume/js/app.js' %}?v=32"></script>
+  <script src="{% static 'resume/js/about.js' %}?v=2"></script>
+  <script src="{% static 'resume/js/sections.js' %}?v=2"></script>
 </body>
 </html>

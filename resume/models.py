@@ -69,7 +69,8 @@ class AboutProfile(models.Model):
 
     description_en = models.TextField(null=True, blank=True)
     description_fa = models.TextField(null=True, blank=True)
-
+    highlights_en = models.CharField(max_length=300, blank=True)
+    highlights_fa = models.CharField(max_length=300, blank=True)
     phone_number = models.CharField(max_length=20, null=True, blank=True)
     email = models.EmailField(null=True, blank=True)
 
@@ -88,38 +89,32 @@ class SectionTitles(models.Model):
         related_name="section_titles", on_delete=models.PROTECT,
         default=ResumeTrack.SOFTWARE,
     )
-    about_en = models.TextField(max_length=180,
-                                null=True,
-                                blank=True,
-                                )
-    about_fa = models.TextField(max_length=180,
-                                null=True,
-                                blank=True,
-                                )
-    experiences_en = models.TextField(max_length=180,
-                                     blank=True,
-                                     )
-    experiences_fa = models.TextField(max_length=180,
-                                     blank=True,
-                                     )
-    education_en = models.TextField(max_length=180,
-                                    blank=True,
-                                    )
-    education_fa = models.TextField(max_length=180,
-                                    blank=True,
-                                    )
-    skills_en = models.TextField(max_length=180,
-                                 blank=True,
-                                 )
-    skills_fa = models.TextField(max_length=180,
-                                 blank=True,
-                                 )
-    contact_en = models.TextField(max_length=180,
-                                  blank=True,
-                                  )
-    contact_fa = models.TextField(max_length=180,
-                                  blank=True,
-                                  )
+    about_en = models.TextField(max_length=180, null=True, blank=True)
+    about_fa = models.TextField(max_length=180, null=True, blank=True)
+    experiences_en = models.TextField(max_length=180, blank=True)
+    experiences_fa = models.TextField(max_length=180, blank=True)
+    education_en = models.TextField(max_length=180, blank=True)
+    education_fa = models.TextField(max_length=180, blank=True)
+    skills_en = models.TextField(max_length=180, blank=True)
+    skills_fa = models.TextField(max_length=180, blank=True)
+    contact_en = models.TextField(max_length=180, blank=True)
+    contact_fa = models.TextField(max_length=180, blank=True)
+    contact_button_en = models.CharField(max_length=80, blank=True)
+    contact_button_fa = models.CharField(max_length=80, blank=True)
+    back_to_top_en = models.CharField(max_length=80, blank=True)
+    back_to_top_fa = models.CharField(max_length=80, blank=True)
+    current_work_en = models.CharField(max_length=80, blank=True)
+    current_work_fa = models.CharField(max_length=80, blank=True)
+    current_study_en = models.CharField(max_length=80, blank=True)
+    current_study_fa = models.CharField(max_length=80, blank=True)
+    github_label_en = models.CharField(max_length=80, blank=True)
+    github_label_fa = models.CharField(max_length=80, blank=True)
+    linkedin_label_en = models.CharField(max_length=80, blank=True)
+    linkedin_label_fa = models.CharField(max_length=80, blank=True)
+    email_label_en = models.CharField(max_length=80, blank=True)
+    email_label_fa = models.CharField(max_length=80, blank=True)
+    phone_label_en = models.CharField(max_length=80, blank=True)
+    phone_label_fa = models.CharField(max_length=80, blank=True)
 
     class Meta:
         verbose_name = "Resume section titles"
