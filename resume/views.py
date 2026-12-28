@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from django.utils.html import strip_tags
 
 from .models import (
+    AboutFact,
     AboutProfile,
     ContactProfile,
     EducationRecord,
@@ -124,12 +125,19 @@ def home(request, lang="en", track="software"):
     if not heading and description:
         heading = intro
     about_text = description or (intro if intro != heading else "")
+    about_lead = intro if intro.casefold() != heading.casefold() and intro != about_text else ""
     head, _, tail = heading.rpartition(" ")
     titles["about"] = {"key": "about", "head": head, "tail": tail}
     about_title = localized_value(section_titles, "about", lang) or (
         "درباره ما" if lang == "fa" else "About Us"
     )
+    facts = [
+        {"icon": fact.icon, "label": localized_value(fact, "label", lang), "value": localized_value(fact, "value", lang)}
+        for fact in AboutFact.objects.filter(is_active=True, resume_type_id=track)
+    ]
     context = {
+        "facts": facts,
+        "about_lead": about_lead,
         "titles": titles,
         "ui": ui,
         "lang": lang,

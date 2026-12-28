@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="{% static 'resume/css/portfolio.css' %}?v=9">
   <link rel="stylesheet" href="{% static 'resume/css/hairline-grid.css' %}?v=1">
   <link rel="stylesheet" href="{% static 'resume/css/mech-drive-centered.css' %}?v=9">
-  <link rel="stylesheet" href="{% static 'resume/css/about.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'resume/css/about.css' %}?v=8">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Instrument+Serif:ital@1&family=Lalezar&display=swap">
 </head>
 <body data-track="{{ track }}">
@@ -39,6 +39,7 @@
       <a href="#experiences" data-en="Work Experience" data-fa="تجربه کاری">Work Experience</a>
       <a href="#education" data-en="Education" data-fa="تحصیلات">Education</a>
       <a href="#skills" data-en="Skills" data-fa="مهارت‌ها">Skills</a>
+      <a href="#contact" data-en="Contact" data-fa="ارتباط">Contact</a>
     </nav>
     <div class="topbar-actions">
       <a class="lang" href="{% if lang == 'fa' %}{% if track == 'mechanical' %}{% url 'resume-en-mechanical' %}{% else %}{% url 'resume-en-software' %}{% endif %}{% else %}{% if track == 'mechanical' %}{% url 'resume-fa-mechanical' %}{% else %}{% url 'resume-fa-software' %}{% endif %}{% endif %}" aria-label="Change language">
@@ -185,14 +186,25 @@
       </div>
     </section>
 
-    {% if ui.back_to_top %}
-      <div class="sx-top wrap">
-        <a class="back-to-top" href="#hero">
-          <span>{{ ui.back_to_top }}</span>
-          <span class="back-to-top-icon" aria-hidden="true">↑</span>
-        </a>
+    <section id="contact" class="sx wrap"{% if not titles.contact.tail and not contact_cards %} hidden{% endif %}>
+      {% include "resume/includes/section_head.html" with title=titles.contact %}
+      <div class="sx-body">
+        <div class="sx-grid">
+          {% for card in contact_cards %}
+            <a class="sx-card" data-sx href="{{ card.href }}">
+              {% if card.label %}<span class="sx-meta">{{ card.label }}</span>{% endif %}
+              <bdi dir="ltr">{{ card.value }}</bdi>
+            </a>
+          {% endfor %}
+        </div>
+        {% if ui.back_to_top %}
+          <a class="back-to-top" href="#hero">
+            <span>{{ ui.back_to_top }}</span>
+            <span class="back-to-top-icon" aria-hidden="true">↑</span>
+          </a>
+        {% endif %}
       </div>
-    {% endif %}
+    </section>
   </main>
 
   <script>

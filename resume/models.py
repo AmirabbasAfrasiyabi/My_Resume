@@ -223,3 +223,23 @@ class ContactProfile(models.Model):
 
     def __str__(self):
         return str(self.resume_type)
+
+class AboutFact(models.Model):
+    ICONS = [("location", "Location"), ("role", "Role"), ("education", "Education"), ("language", "Languages")]
+
+    resume_type = models.ForeignKey(ResumeTrackProfile, to_field="slug", db_column="resume_type", related_name="about_facts", on_delete=models.PROTECT, default=ResumeTrack.SOFTWARE)
+    icon = models.CharField(max_length=20, choices=ICONS)
+    label_en = models.CharField(max_length=60)
+    label_fa = models.CharField(max_length=60, blank=True)
+    value_en = models.CharField(max_length=160)
+    value_fa = models.CharField(max_length=160, blank=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "About fact"
+        verbose_name_plural = "About facts"
+
+    def __str__(self):
+        return self.label_en

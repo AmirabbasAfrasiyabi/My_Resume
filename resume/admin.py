@@ -11,6 +11,7 @@ from .models import (
     Skill,
     SkillCategory,
     WorkExperience,
+    AboutFact,
 )
 
 
@@ -130,3 +131,9 @@ class SectionTitlesAdmin(admin.ModelAdmin):
         ("English texts", {"fields": ("contact_button_en", "back_to_top_en", "current_work_en", "current_study_en", "github_label_en", "linkedin_label_en", "email_label_en", "phone_label_en")}),
         ("Persian texts", {"fields": ("contact_button_fa", "back_to_top_fa", "current_work_fa", "current_study_fa", "github_label_fa", "linkedin_label_fa", "email_label_fa", "phone_label_fa")}),
     )
+
+@admin.register(AboutFact)
+class AboutFactAdmin(admin.ModelAdmin):
+    list_display = ("label_en", "value_en", "resume_type", "sort_order", "is_active")
+    list_filter = ("resume_type", "is_active")
+    list_editable = ("sort_order", "is_active")

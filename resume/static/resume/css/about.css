@@ -95,3 +95,37 @@ a.sx-card:hover,a.sx-card:focus-visible{border-color:var(--lime)}
 .ab .ab-copy{grid-area:auto;margin-inline:1.25rem;padding:1.5rem 1rem}
 .ab .ab-text{text-align:start}
 }
+.facts{border-top:1px solid var(--hairline)}
+.facts-clip{overflow:hidden;overflow:clip}
+.facts-grid{display:flex;flex-wrap:wrap;margin:0;margin-inline-end:-1px}
+.fact{flex:1 1 13rem;min-width:0;display:grid;justify-items:center;align-content:start;gap:.6rem;padding:var(--space) 1rem;text-align:center;border-inline-end:1px solid var(--hairline);border-bottom:1px solid var(--hairline);overflow-wrap:anywhere}
+.fact svg{width:1.75rem;height:1.75rem;fill:none;stroke:var(--lime);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fact dt{color:var(--muted);font:600 .78rem var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.fact dd{margin:0;color:var(--text);font-size:1.05rem;font-weight:600;line-height:1.7}
+[dir="rtl"] .fact dt{font-family:var(--fa);letter-spacing:0;font-size:.9rem}
+.facts-action{display:flex;justify-content:center;padding:2rem 1rem}
+.facts-action .ab-button{margin-top:0}
+.ab .ab-card{grid-template-columns:minmax(0,27fr) minmax(0,73fr)}
+.ab .ab-copy{grid-area:1/2;padding:var(--space) clamp(1.25rem,4cqi,4rem);border:0;border-left:1px solid var(--hairline);text-align:start}
+.ab .ab-shape{z-index:-1;right:auto;bottom:auto;filter:blur(14px);opacity:.8}
+.ab .ab-blue{left:-5cqi;top:8%;width:24cqi}
+.ab .ab-purple{left:8cqi;top:auto;bottom:6%;width:15cqi}
+.ab .ab-gear{left:3cqi;top:52%;width:10cqi;filter:blur(7px)}
+.ab .ab-lead{margin:0 0 1.5rem;color:var(--lime);font-size:18px;font-weight:700;line-height:1.8}
+.ab .ab-text{font-size:14px;line-height:2.2;text-align:start;hyphens:manual}
+.ab-word{color:color-mix(in srgb,#a9abb3 calc(var(--p) * 100%),#585a62)}
+.sx .sx-card h3,.sx a.sx-card .sx-meta{margin:0 0 .5rem;color:var(--lime);font-size:18px;font-weight:700}
+.sx-card{text-align:start}
+.sx .sx-org,.sx .sx-meta,.sx .sx-tags li,.sx a.sx-card bdi{font-size:14px}
+.sx .sx-org,.sx a.sx-card bdi,.sx .sx-tags li{color:#a9abb3}
+.sx .sx-rich,.sx .sx-rich p,.sx .sx-rich li{color:#a9abb3;font-size:14px;line-height:2.1;text-align:start}
+.sx .sx-rich{margin-top:1rem}
+#hero .hero-description{color:#9a9ca5}
+@media(max-width:760px){
+.ab .ab-card{grid-template-columns:minmax(0,1fr);padding:0}
+.ab .ab-copy{grid-area:auto;margin:0;padding:var(--space) 1.5rem;border:0}
+.ab .ab-shape{opacity:.35}
+.ab .ab-blue{left:auto;right:-10cqi;top:0;width:45cqi}
+.ab .ab-purple{left:-5cqi;bottom:0;width:30cqi}
+.ab .ab-gear{left:auto;right:4cqi;top:auto;bottom:4%;width:18cqi}
+}
