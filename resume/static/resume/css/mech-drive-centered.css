@@ -6,8 +6,7 @@
   --eng-line: var(--hairline, rgba(255, 255, 255, 0.09));
   position: relative;
   display: grid !important;
-  grid-template-columns:
-    var(--eng-bay) minmax(0, 1fr) var(--eng-bay) !important;
+  grid-template-columns: var(--eng-bay) minmax(0, 1fr) var(--eng-bay) !important;
   align-items: stretch !important;
   column-gap: 0 !important;
   gap: 0 !important;
@@ -42,8 +41,12 @@ section#hero.hero.wrap {
   z-index: 4;
   pointer-events: none;
 }
-#hero.hero::before { left: var(--eng-bay); }
-#hero.hero::after { right: var(--eng-bay); }
+#hero.hero::before {
+  left: var(--eng-bay);
+}
+#hero.hero::after {
+  right: var(--eng-bay);
+}
 
 #hero .hero-copy {
   grid-column: 2;
@@ -86,8 +89,12 @@ section#hero.hero.wrap {
     min-width: 0;
   }
 }
-html[dir="rtl"] #hero .hero-copy { direction: rtl; }
-html[dir="ltr"] #hero .hero-copy { direction: ltr; }
+html[dir="rtl"] #hero .hero-copy {
+  direction: rtl;
+}
+html[dir="ltr"] #hero .hero-copy {
+  direction: ltr;
+}
 
 #hero .hero-copy::before,
 #hero .hero-copy::after {
@@ -114,8 +121,12 @@ html[dir="ltr"] #hero .hero-copy { direction: ltr; }
   display: grid;
   place-items: center;
 }
-.eng-drive-start { grid-column: 1; }
-.eng-drive-end { grid-column: 3; }
+.eng-drive-start {
+  grid-column: 1;
+}
+.eng-drive-end {
+  grid-column: 3;
+}
 
 .eng-set-mechanical,
 .eng-set-software {
@@ -177,9 +188,7 @@ body[data-track="mechanical"] .eng-drive-end .eng-assembly-mirror {
 }
 
 .eng-assembly .mech-assembly-svg,
-.eng-assembly .soft-assembly-svg,
-.eng-assembly .gh-snake-board,
-.eng-assembly .gh-matrix {
+.eng-assembly .gh-snake-board {
   display: block;
   width: 100%;
   height: 100%;
@@ -209,16 +218,28 @@ body[data-track="mechanical"] .mech-chain-path {
 }
 
 @keyframes mech-gear-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 @keyframes mech-gear-spin-rev {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(-360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
 }
 @keyframes mech-chain-run {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: -56; }
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -56;
+  }
 }
 
 /* ── Software: framed GitHub grid + snake ── */
@@ -269,14 +290,24 @@ body[data-track="mechanical"] .mech-chain-path {
   min-height: 0;
   border-radius: 0.1rem;
   background: #161b22;
-  transition: background-color 0.12s linear, box-shadow 0.12s linear;
+  transition:
+    background-color 0.12s linear,
+    box-shadow 0.12s linear;
 }
 
 /* Contribution levels */
-.gh-cell[data-level="0"] { background: #161b22; }
-.gh-cell[data-level="1"] { background: #0e4429; }
-.gh-cell[data-level="2"] { background: #006d32; }
-.gh-cell[data-level="3"] { background: #26a641; }
+.gh-cell[data-level="0"] {
+  background: #161b22;
+}
+.gh-cell[data-level="1"] {
+  background: #0e4429;
+}
+.gh-cell[data-level="2"] {
+  background: #006d32;
+}
+.gh-cell[data-level="3"] {
+  background: #26a641;
+}
 .gh-cell[data-level="4"] {
   background: #39d353;
   box-shadow: 0 0 0.25rem rgba(57, 211, 83, 0.35);
@@ -298,8 +329,13 @@ body[data-track="mechanical"] .mech-chain-path {
 }
 
 @media (max-width: 600px) {
-  .gh-snake-frame { padding: 0.18rem; border-radius: 0.25rem; }
-  .gh-snake-grid { gap: 0.08rem; }
+  .gh-snake-frame {
+    padding: 0.18rem;
+    border-radius: 0.25rem;
+  }
+  .gh-snake-grid {
+    gap: 0.08rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -314,11 +350,13 @@ body[data-track="mechanical"] .mech-chain-path {
   body[data-track="mechanical"] .mech-chain-path {
     stroke-dashoffset: 0 !important;
   }
-    /* snake driven by JS; reduced handled in JS */
+  /* snake driven by JS; reduced handled in JS */
 }
 
 @media (max-width: 900px) {
-  #hero.hero { --eng-bay: clamp(4.25rem, 14vw, 6rem); }
+  #hero.hero {
+    --eng-bay: clamp(4.25rem, 14vw, 6rem);
+  }
   .eng-assembly {
     top: 0.75%;
     bottom: 0.75%;
@@ -333,7 +371,9 @@ body[data-track="mechanical"] .mech-chain-path {
   }
 }
 @media (max-width: 600px) {
-  #hero.hero { --eng-bay: 3.1rem; }
+  #hero.hero {
+    --eng-bay: 3.1rem;
+  }
   .eng-assembly {
     top: 0.5%;
     bottom: 0.5%;
@@ -346,11 +386,11 @@ body[data-track="mechanical"] .mech-chain-path {
     left: 16%;
     right: 16%;
   }
-  .gh-matrix-inner { gap: 0.1rem; }
-  .gh-col { gap: 0.08rem; }
 }
 @media (max-width: 420px) {
-  #hero.hero { --eng-bay: 2.55rem; }
+  #hero.hero {
+    --eng-bay: 2.55rem;
+  }
   body[data-track="mechanical"] .eng-assembly {
     left: 8%;
     right: 8%;

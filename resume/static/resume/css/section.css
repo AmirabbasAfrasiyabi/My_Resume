@@ -1,25 +1,137 @@
-.sx{overflow:hidden;overflow:clip;padding-block:0 clamp(2.5rem,6vw,5rem);scroll-margin-top:5.25rem}
-.sx-head{display:flex;align-items:center;gap:clamp(1rem,3vw,2.75rem);padding:clamp(2rem,5vw,3.5rem) clamp(1rem,3vw,2.5rem)}
-.sx-head h2{margin:0;flex:0 1 auto;font-size:clamp(1.9rem,4vw,3.25rem);font-weight:700;line-height:1.4;color:var(--text)}
-.sx-head em{color:var(--lime);font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:1.12em}
-[dir="rtl"] .sx-head h2{font-family:var(--fa)}
-[dir="rtl"] .sx-head em{font-family:var(--fa);font-style:normal;font-weight:700;font-size:1em}
-.sx-line{position:relative;flex:1 1 3rem;min-width:3rem;height:1px;background:#ffffff33}
-.sx-sitter{position:absolute;inset-inline-end:8%;bottom:-24px;width:34px;height:51px;fill:var(--lime)}
-.sx-list,.sx-grid{display:grid;gap:1rem;padding-inline:clamp(1rem,3vw,2.5rem)}
-.sx-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
-.sx-card{min-width:0;padding:1.4rem;border:1px solid #ffffff17;border-radius:1rem;overflow-wrap:anywhere}
-a.sx-card{display:grid;gap:.4rem}
-a.sx-card:hover,a.sx-card:focus-visible{border-color:var(--lime)}
-.sx-meta{color:var(--lime);font-size:.85rem}
-.sx-card h3{margin:.25rem 0;font-size:1.2rem;color:var(--text)}
-.sx-org,.sx-empty{margin:0;color:var(--muted)}
-.sx-empty{padding:1rem 0}
-.sx-rich{color:#c3c4c6;font-size:1rem;line-height:1.9}
-.sx-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 0;padding:0;list-style:none}
-.sx-tags li{padding:.3rem .8rem;border:1px solid #ffffff1f;border-radius:2rem;font-size:.85rem}
-.sx-ready [data-sx]{opacity:0;translate:12vh 0}
-.sx-ready [data-sx].sx-in{animation:sx-in .6s cubic-bezier(.25,.1,.25,1) var(--delay,0ms) forwards}
-@keyframes sx-in{to{opacity:1;translate:0 0}}
-@media(max-width:600px){.sx-sitter{inset-inline-end:4%}}
-@media(prefers-reduced-motion:reduce){.sx-ready [data-sx]{opacity:1;translate:none;animation:none!important}}
+.sx {
+  overflow: hidden;
+  overflow: clip;
+  padding-block: 0 clamp(2.5rem, 6vw, 5rem);
+  scroll-margin-top: 5.25rem;
+}
+.sx-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.75rem);
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 3vw, 2.5rem);
+}
+.sx-head h2 {
+  margin: 0;
+  flex: 0 1 auto;
+  font-size: clamp(1.9rem, 4vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
+}
+.sx-head em {
+  color: var(--lime);
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+}
+[dir="rtl"] .sx-head h2 {
+  font-family: var(--fa);
+}
+[dir="rtl"] .sx-head em {
+  font-family: var(--fa);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1em;
+}
+.sx-line {
+  position: relative;
+  flex: 1 1 3rem;
+  min-width: 3rem;
+  height: 1px;
+  background: #ffffff33;
+}
+.sx-sitter {
+  position: absolute;
+  inset-inline-end: 8%;
+  bottom: -24px;
+  width: 34px;
+  height: 51px;
+  fill: var(--lime);
+}
+.sx-list,
+.sx-grid {
+  display: grid;
+  gap: 1rem;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+.sx-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+.sx-card {
+  min-width: 0;
+  padding: 1.4rem;
+  border: 1px solid #ffffff17;
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+a.sx-card {
+  display: grid;
+  gap: 0.4rem;
+}
+a.sx-card:hover,
+a.sx-card:focus-visible {
+  border-color: var(--lime);
+}
+.sx-meta {
+  color: var(--lime);
+  font-size: 0.85rem;
+}
+.sx-card h3 {
+  margin: 0.25rem 0;
+  font-size: 1.2rem;
+  color: var(--text);
+}
+.sx-org,
+.sx-empty {
+  margin: 0;
+  color: var(--muted);
+}
+.sx-empty {
+  padding: 1rem 0;
+}
+.sx-rich {
+  color: #c3c4c6;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+.sx-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sx-tags li {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #ffffff1f;
+  border-radius: 2rem;
+  font-size: 0.85rem;
+}
+.sx-ready [data-sx] {
+  opacity: 0;
+  translate: 12vh 0;
+}
+.sx-ready [data-sx].sx-in {
+  animation: sx-in 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) var(--delay, 0ms)
+    forwards;
+}
+@keyframes sx-in {
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (max-width: 600px) {
+  .sx-sitter {
+    inset-inline-end: 4%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-ready [data-sx] {
+    opacity: 1;
+    translate: none;
+    animation: none !important;
+  }
+}

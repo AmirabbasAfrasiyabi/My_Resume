@@ -6,13 +6,8 @@
 
 :root {
   --content-width: 1200px;
-  --hairline: rgba(255, 255, 255, 0.09);
   --hairline-strong: rgba(255, 255, 255, 0.14);
-  --hairline-soft: rgba(255, 255, 255, 0.055);
-  --rail-gutter: max(
-    1.25rem,
-    calc((100vw - var(--content-width)) / 2)
-  );
+  --rail-gutter: max(1.25rem, calc((100vw - var(--content-width)) / 2));
   --cell-pad: clamp(1.1rem, 2.2vw, 1.75rem);
 }
 
@@ -58,15 +53,9 @@ body::after {
 }
 
 /* ── Horizontal section boundaries ── */
-.content-section,
 .resume-switcher-section,
 section.hero.wrap {
   position: relative;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.content-section:last-of-type,
-#contact.content-section {
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -81,22 +70,8 @@ footer .wrap {
 }
 
 /* Section head as a grid cell with bottom rule */
-.content-section > .section-head {
-  position: relative;
-  padding-block: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1rem, 2vw, 1.35rem);
-  padding-inline: var(--cell-pad);
-  margin: 0;
-  border-bottom: 1px solid var(--hairline-soft);
-}
-
-.content-section > .section-body {
-  padding: var(--cell-pad);
-}
 
 /* Kill previous decorative section underlines that fight the hairline system */
-.content-section::before {
-  display: none !important;
-}
 
 /* ── Internal column / card hairlines ── */
 
@@ -164,16 +139,18 @@ footer .wrap {
   flex: 1;
   min-width: 0;
   color: var(--text);
-  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.35;
-  transition: color 0.25s ease, font-weight 0.25s ease;
+  transition:
+    color 0.25s ease,
+    font-weight 0.25s ease;
 }
 
 .resume-card-desc {
   display: block;
   color: #a7a8ad;
-  font-size: 0.9rem;
+  font-size: 18px;
   line-height: 1.65;
 }
 
@@ -182,13 +159,20 @@ footer .wrap {
   width: 2.6rem !important;
   height: 2.6rem !important;
   border-radius: 0.65rem !important;
-  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .resume-card-arrow {
   flex: 0 0 auto;
   opacity: 0.55;
-  transition: opacity 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  transition:
+    opacity 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
 }
 
 /* Software = lime glow, Mechanical = blue glow */
@@ -204,8 +188,13 @@ footer .wrap {
 .resume-card:hover,
 .resume-card:focus-visible {
   transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--resume-card-accent) 55%, var(--hairline)) !important;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--resume-card-accent) 28%, transparent),
+  border-color: color-mix(
+    in srgb,
+    var(--resume-card-accent) 55%,
+    var(--hairline)
+  ) !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--resume-card-accent) 28%, transparent),
     0 14px 36px rgba(0, 0, 0, 0.38);
 }
 
@@ -219,7 +208,11 @@ footer .wrap {
 }
 
 .resume-card.is-selected {
-  border-color: color-mix(in srgb, var(--resume-card-accent) 45%, var(--hairline)) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--resume-card-accent) 45%,
+    var(--hairline)
+  ) !important;
 }
 
 /* Hover on head zone: accent title + bold, no heavy bg wash */
@@ -231,10 +224,19 @@ footer .wrap {
 
 .resume-card:hover .resume-card-icon,
 .resume-card:focus-visible .resume-card-icon {
-  border-color: color-mix(in srgb, var(--resume-card-accent) 50%, transparent) !important;
-  background: color-mix(in srgb, var(--resume-card-accent) 14%, transparent) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--resume-card-accent) 50%,
+    transparent
+  ) !important;
+  background: color-mix(
+    in srgb,
+    var(--resume-card-accent) 14%,
+    transparent
+  ) !important;
   color: var(--resume-card-accent) !important;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--resume-card-accent) 28%, transparent);
+  box-shadow: 0 0 18px
+    color-mix(in srgb, var(--resume-card-accent) 28%, transparent);
 }
 
 .resume-card:hover .resume-card-arrow,
@@ -245,7 +247,11 @@ footer .wrap {
 }
 
 .resume-card.is-selected {
-  border-color: color-mix(in srgb, var(--resume-card-accent) 50%, var(--hairline)) !important;
+  border-color: color-mix(
+    in srgb,
+    var(--resume-card-accent) 50%,
+    var(--hairline)
+  ) !important;
 }
 
 .resume-card.is-selected .resume-card-title {
@@ -260,49 +266,10 @@ footer .wrap {
 }
 
 /* Skills bento — grid cells with hairline walls */
-.skills-bento {
-  gap: 0 !important;
-  border: 1px solid var(--hairline);
-  border-radius: 0;
-  overflow: hidden;
-  background: transparent;
-}
-
-.skills-bento > .skill-tile {
-  border-radius: 0 !important;
-  border: 0 !important;
-  border-inline-end: 1px solid var(--hairline-soft) !important;
-  border-bottom: 1px solid var(--hairline-soft) !important;
-  box-shadow: none !important;
-  background: transparent !important;
-}
-
-.skills-bento > .skill-tile::after,
-.skills-bento > .skill-tile::before {
-  opacity: 0.35;
-}
 
 /* Contact grid cells */
-.contact-grid {
-  gap: 0 !important;
-  border: 1px solid var(--hairline);
-  border-radius: 0;
-  overflow: hidden;
-}
-
-.contact-grid > .contact-card {
-  border-radius: 0 !important;
-  border: 0 !important;
-  border-bottom: 1px solid var(--hairline-soft) !important;
-  box-shadow: none !important;
-}
-
-.contact-grid > .contact-card:last-child {
-  border-bottom: 0 !important;
-}
 
 /* Timeline items — subtle horizontal separators */
-.timeline-list,
 ol.timeline,
 .timeline {
   border: 1px solid var(--hairline-soft);
@@ -310,25 +277,17 @@ ol.timeline,
 }
 
 .timeline-item,
-.timeline-list > li,
 ol.timeline > li {
   border-bottom: 1px solid var(--hairline-soft);
 }
 
 .timeline-item:last-child,
-.timeline-list > li:last-child,
 ol.timeline > li:last-child {
   border-bottom: 0;
 }
 
-.timeline-card {
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
 /* About panel — framed cell */
-.about-panel,
-.section-panel {
+.about-panel {
   border: 1px solid var(--hairline-soft);
   border-radius: 0;
   padding: var(--cell-pad);
@@ -347,12 +306,6 @@ section.hero.wrap {
 }
 
 /* ── Typography hierarchy inside grid cells ── */
-.content-section > .section-head h2 {
-  margin: 0;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  font-weight: 600;
-}
 
 .about-intro {
   max-width: 42rem;
@@ -384,16 +337,6 @@ section.hero.wrap {
     width: calc(100% - (var(--rail-gutter) * 2));
   }
 
-  .skills-bento {
-    grid-template-columns: 1fr !important;
-  }
-
-  .skills-bento > .skill-tile {
-    border-inline-end: 0 !important;
-    grid-column: 1 / -1 !important;
-    grid-row: auto !important;
-  }
-
   .resume-card-grid {
     grid-template-columns: 1fr !important;
   }
@@ -405,8 +348,6 @@ section.hero.wrap {
     --cell-pad: 1rem;
   }
 
-  .content-section > .section-head,
-  .content-section > .section-body,
   section.hero.wrap,
   .switcher-intro {
     padding-inline: var(--cell-pad);
@@ -465,7 +406,10 @@ section.hero.wrap {
   border-radius: 50%;
   font-size: 1.15rem;
   line-height: 1;
-  transition: border-color 0.25s ease, transform 0.25s ease, color 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    color 0.25s ease;
 }
 
 .learn-more:hover,
@@ -482,50 +426,10 @@ section.hero.wrap {
 }
 
 /* ── Section WIP placeholder (no framed panel) ── */
-.section-wip {
-  margin: 0;
-  padding: 0.25rem 0 1.5rem;
-  color: #8e9097;
-  font-size: 1rem;
-  line-height: 1.7;
-  font-style: normal;
-}
-
-body[dir="rtl"] .section-wip {
-  font-family: var(--fa);
-}
-
-.content-section > .section-body {
-  position: relative;
-}
 
 /* Remove heavy panel frames for WIP state */
-.content-section .section-panel,
-.content-section .about-panel {
-  border: 0 !important;
-  background: transparent !important;
-  padding: 0 !important;
-  min-height: 0 !important;
-  box-shadow: none !important;
-}
 
 /* ── Contact section closes the page frame; back-to-top inside ── */
-#contact.content-section {
-  border-bottom: 1px solid var(--hairline) !important;
-}
-
-#contact .section-body {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1.75rem;
-  padding-bottom: 1.75rem;
-}
-
-#contact .section-wip {
-  width: 100%;
-  text-align: start;
-}
 
 .back-to-top {
   display: inline-flex;
@@ -551,7 +455,10 @@ body[dir="rtl"] .section-wip {
   border-radius: 50%;
   font-size: 1.1rem;
   line-height: 1;
-  transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .back-to-top:hover,
@@ -580,23 +487,6 @@ body[dir="rtl"] .learn-more {
 }
 
 /* Footer: single quiet line, no second rule / no duplicate back link */
-.site-footer,
-footer.site-footer {
-  border-top: 0 !important;
-  border-bottom: 0 !important;
-  padding-block: 1rem 1.35rem;
-}
-
-.site-footer .wrap,
-footer.site-footer .wrap {
-  border-top: 0 !important;
-  padding-block: 0.35rem 0;
-  display: flex;
-  justify-content: center;
-  color: #6f7178;
-  font: 0.78rem var(--mono);
-  letter-spacing: 0.06em;
-}
 
 /* Switcher section should not force a double bottom rule under learn-more */
 .resume-switcher-section {
@@ -604,11 +494,13 @@ footer.site-footer .wrap {
   padding-bottom: clamp(2rem, 5vh, 3.25rem) !important;
 }
 
-
 /* Align band — explicit sizes, always visible */
 .align-band {
   position: relative;
-  width: min(var(--content-width, 1200px), calc(100% - 2 * var(--rail-gutter, 1.25rem)));
+  width: min(
+    var(--content-width, 1200px),
+    calc(100% - 2 * var(--rail-gutter, 1.25rem))
+  );
   max-width: var(--content-width, 1200px);
   margin-left: auto;
   margin-right: auto;
@@ -637,7 +529,6 @@ footer.site-footer .wrap {
   will-change: transform;
   transform: translate3d(0, 0, 0);
 }
-
 
 .align-cell {
   display: inline-block;
@@ -669,24 +560,41 @@ footer.site-footer .wrap {
   border-color: rgba(255, 255, 255, 0.35);
 }
 .align-band-track-a .align-cell::before {
-  top: 0.35rem; left: 0.35rem; border-width: 1px 0 0 1px;
+  top: 0.35rem;
+  left: 0.35rem;
+  border-width: 1px 0 0 1px;
 }
 .align-band-track-a .align-cell::after {
-  top: 0.35rem; right: 0.35rem; border-width: 1px 1px 0 0;
+  top: 0.35rem;
+  right: 0.35rem;
+  border-width: 1px 1px 0 0;
 }
 .align-band-track-b .align-cell::before {
-  bottom: 0.35rem; left: 0.35rem; border-width: 0 0 1px 1px;
+  bottom: 0.35rem;
+  left: 0.35rem;
+  border-width: 0 0 1px 1px;
 }
 .align-band-track-b .align-cell::after {
-  bottom: 0.35rem; right: 0.35rem; border-width: 0 1px 1px 0;
+  bottom: 0.35rem;
+  right: 0.35rem;
+  border-width: 0 1px 1px 0;
 }
 
 @media (max-width: 700px) {
-  .align-band { height: 8.5rem; }
-  .align-band-track { height: 3.4rem; }
-  .align-cell { width: 8rem; height: 3.4rem; }
+  .align-band {
+    height: 8.5rem;
+  }
+  .align-band-track {
+    height: 3.4rem;
+  }
+  .align-cell {
+    width: 8rem;
+    height: 3.4rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .align-band-track { transform: none !important; }
+  .align-band-track {
+    transform: none !important;
+  }
 }
