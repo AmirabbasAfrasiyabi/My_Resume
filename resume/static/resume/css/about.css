@@ -1,4 +1,12 @@
-.ab{--ab-x:28px;background:var(--bg);margin-block:0;padding:0;overflow:hidden;overflow:clip;scroll-margin-top:5.25rem}
+.ab{
+  --ab-x:28px;
+  background:var(--bg);
+  margin-block:0;
+  padding:0;
+  overflow:hidden;
+  overflow:clip;
+  scroll-margin-top:5.25rem;
+}
 .ab-card{container-type:inline-size;position:relative;isolation:isolate;overflow:clip;display:grid;grid-template-columns:minmax(0,.36fr) minmax(0,.64fr);align-items:center;gap:clamp(1rem,4vw,4rem);min-width:0;aspect-ratio:1081/386;padding:clamp(2.5rem,5vw,4.5rem) clamp(5rem,16vw,13rem) clamp(2.5rem,5vw,4.5rem) clamp(1.5rem,4vw,4rem);background:var(--bg);direction:ltr}
 .ab-badge path{stroke:var(--bg)}
 .ab-shape{position:absolute;pointer-events:none;aspect-ratio:1;rotate:calc(var(--ab-scroll,0) * var(--turn));will-change:transform,rotate}
@@ -72,8 +80,8 @@ a.sx-card:hover,a.sx-card:focus-visible{border-color:var(--lime)}
 .sx-grid{display:flex;flex-wrap:wrap;justify-content:center}
 .sx-grid>.sx-card{flex:1 1 17rem;max-width:26rem}
 .sx .back-to-top{margin-inline:clamp(1.5rem,5vw,4.5rem);align-self:flex-end}
-.ab .sx-head{position:relative;z-index:2;margin-bottom:calc(clamp(2.1rem,4.5vw,3.6rem) * -.675)}
-.ab-frame{flex:1;align-content:center}
+.ab .sx-head{position:relative;z-index:3;margin-bottom:0;background:var(--bg)}
+.ab-frame{flex:1;align-content:center;position:relative;z-index:1;overflow:clip}
 :root{--hairline:rgba(255,255,255,.16);--hairline-soft:rgba(255,255,255,.16)}
 .sx-line{background:var(--hairline)}
 .sx-top{display:flex;justify-content:flex-end;padding-block:2rem}
@@ -107,10 +115,63 @@ a.sx-card:hover,a.sx-card:focus-visible{border-color:var(--lime)}
 .facts-action .ab-button{margin-top:0}
 .ab .ab-card{grid-template-columns:minmax(0,27fr) minmax(0,73fr)}
 .ab .ab-copy{grid-area:1/2;padding:var(--space) clamp(1.25rem,4cqi,4rem);border:0;border-left:1px solid var(--hairline);text-align:start}
-.ab .ab-shape{z-index:-1;right:auto;bottom:auto;filter:blur(14px);opacity:.8}
-.ab .ab-blue{left:-5cqi;top:8%;width:24cqi}
-.ab .ab-purple{left:8cqi;top:auto;bottom:6%;width:15cqi}
-.ab .ab-gear{left:3cqi;top:52%;width:10cqi;filter:blur(7px)}
+
+/* ========== SINGLE LARGE SHAPE – left zone (red box area) ========== */
+.ab .ab-card{
+  overflow:clip !important;
+  isolation:isolate;
+  position:relative;
+}
+.ab .ab-copy{
+  position:relative;
+  z-index:2;
+  background:var(--bg);
+}
+
+/* Hide purple + gear */
+.ab .ab-purple,
+.ab .ab-gear{
+  display:none !important;
+}
+
+.ab .ab-shape{
+  pointer-events:none;
+}
+
+/*
+  Large organic blob in the LEFT decorative zone (red box):
+  - Anchored to bottom-left corner
+  - Only ~1/4 stays inside the card
+  - Continuous 360° spin reveals the full shape
+  - Soft blur kept
+*/
+.ab .ab-blue{
+  display:block !important;
+  visibility:visible !important;
+  opacity:0.9 !important;
+  z-index:1 !important;
+  left:-14cqi !important;
+  right:auto !important;
+  top:auto !important;
+  bottom:-14cqi !important;
+  width:40cqi !important;
+  height:40cqi !important;
+  filter:blur(18px) !important;
+  --speed:36s;
+  --turn:0deg;
+}
+
+/* Colors by track */
+.ab .ab-blue path{
+  fill:#2b477a !important;
+}
+body[data-track="software"] .ab .ab-blue path{
+  fill:#3a6b1e !important;   /* green for software */
+}
+body[data-track="mechanical"] .ab .ab-blue path{
+  fill:#2b477a !important;   /* blue for mechanical */
+}
+
 .ab .ab-lead{margin:0 0 1.5rem;color:var(--lime);font-size:18px;font-weight:700;line-height:1.8}
 .ab .ab-text{font-size:14px;line-height:2.2;text-align:start;hyphens:manual}
 .ab-word{color:color-mix(in srgb,#a9abb3 calc(var(--p) * 100%),#585a62)}
@@ -121,11 +182,21 @@ a.sx-card:hover,a.sx-card:focus-visible{border-color:var(--lime)}
 .sx .sx-rich,.sx .sx-rich p,.sx .sx-rich li{color:#a9abb3;font-size:14px;line-height:2.1;text-align:start}
 .sx .sx-rich{margin-top:1rem}
 #hero .hero-description{color:#9a9ca5}
+
 @media(max-width:760px){
-.ab .ab-card{grid-template-columns:minmax(0,1fr);padding:0}
-.ab .ab-copy{grid-area:auto;margin:0;padding:var(--space) 1.5rem;border:0}
-.ab .ab-shape{opacity:.35}
-.ab .ab-blue{left:auto;right:-10cqi;top:0;width:45cqi}
-.ab .ab-purple{left:-5cqi;bottom:0;width:30cqi}
-.ab .ab-gear{left:auto;right:4cqi;top:auto;bottom:4%;width:18cqi}
+  .ab .ab-card{grid-template-columns:minmax(0,1fr);padding:0;overflow:clip !important}
+  .ab .ab-copy{grid-area:auto;margin:0;padding:var(--space) 1.5rem;border:0;z-index:2;background:var(--bg)}
+  .ab .ab-purple,
+  .ab .ab-gear{display:none !important}
+  .ab .ab-blue{
+    display:block !important;
+    left:-18cqi !important;
+    right:auto !important;
+    top:auto !important;
+    bottom:-16cqi !important;
+    width:52cqi !important;
+    height:52cqi !important;
+    filter:blur(16px) !important;
+    opacity:0.8 !important;
+  }
 }
